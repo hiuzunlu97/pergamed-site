@@ -33,7 +33,6 @@
   .acct .msg { border-left: 3px solid var(--ember); padding: 4px 0 4px 16px; margin: 20px 0 0; }
   .acct .msg.ok { border-color: #2F6B4F; }
   .acct .state { min-height: 12rem; }
-  .acct .lang-switch { margin-top: 36px; font-size: 0.9rem; }
   .spinner { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid var(--rule); border-top-color: var(--ember); animation: spin .9s linear infinite; display: inline-block; vertical-align: middle; margin-right: 10px; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
@@ -50,11 +49,10 @@
     <h1 data-t="loading.title"></h1>
     <p><span class="spinner" aria-hidden="true"></span><span data-t="loading.body"></span></p>
   </div>
-  <p class="lang-switch"><a href="#" id="lang-toggle"></a></p>
 </section>
 </main>
 <footer class="site-footer"><div class="inner">
-<div class="legalname"><span class="wm">Pergamed<i>.</i></span>© 2026 Pergamed Yazılım Sanayi ve Ticaret Ltd. Şti.<span class="sep" aria-hidden="true"> · </span><a id="legal-link" href="/legal/">Legal information</a><br><a id="support-link" href="mailto:support@pergamed.com">support@pergamed.com</a></div>
+<div class="legalname"><span class="wm">Pergamed<i>.</i></span>© 2026 Pergamed Yazılım Sanayi ve Ticaret Ltd.&nbsp;Şti.<span class="sep" aria-hidden="true"> · </span><a id="legal-link" href="/legal/">Legal information</a><br><a id="support-link" href="mailto:support@pergamed.com">support@pergamed.com</a></div>
 <nav aria-label="Legal"><a id="privacy-link" href="/privacy/"></a></nav>
 </div></footer>
 <noscript><p style="max-width:30rem;margin:0 auto;padding:0 20px 40px">This page needs JavaScript to complete your request. / Bu sayfanın isteğinizi tamamlaması için JavaScript gerekir.</p></noscript>
@@ -112,8 +110,7 @@
       "err.contact": "Need help? Write to {mail}.",
       retry: "Try again",
       privacy: "Privacy policy",
-      legal: "Legal information",
-      toggle: "Türkçe"
+      legal: "Legal information"
     },
     tr: {
       appline: "Sutura – Plastic Surgery · hesap",
@@ -152,8 +149,7 @@
       "err.contact": "Yardım için {mail} adresine yazın.",
       retry: "Tekrar dene",
       privacy: "Gizlilik politikası",
-      legal: "Yasal bilgiler",
-      toggle: "English"
+      legal: "Yasal bilgiler"
     }
   };
 
@@ -166,10 +162,10 @@
   var stateEl = document.getElementById("state");
   var lastRender = null;
 
+  // Language comes only from the link the app sends (lang=tr|en, the app's language).
+  // Without it the page is shown in English. There is no language switch.
   function pickLang(param) {
-    var cand = (param || "").toLowerCase();
-    if (!cand) { try { cand = (navigator.language || "").toLowerCase(); } catch (e) { cand = ""; } }
-    return cand.indexOf("tr") === 0 ? "tr" : "en";
+    return (param || "").toLowerCase().indexOf("tr") === 0 ? "tr" : "en";
   }
   function t(key, vars) {
     var s = (T[lang] && T[lang][key]) || T.en[key] || key;
@@ -181,7 +177,6 @@
   function applyStatic() {
     document.documentElement.lang = lang;
     document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t(el.getAttribute("data-t")); });
-    document.getElementById("lang-toggle").textContent = t("toggle");
     var pl = document.getElementById("privacy-link");
     pl.textContent = t("privacy"); pl.href = lang === "tr" ? "/tr/gizlilik/" : "/privacy/";
     var ll = document.getElementById("legal-link");
@@ -190,9 +185,6 @@
     sl.textContent = MAIL[lang]; sl.href = "mailto:" + MAIL[lang];
     document.title = (lang === "tr" ? "Hesap" : "Account") + " — Sutura";
   }
-  document.getElementById("lang-toggle").addEventListener("click", function (e) {
-    e.preventDefault(); lang = lang === "tr" ? "en" : "tr"; applyStatic(); if (lastRender) lastRender();
-  });
 
   function safeReturnUrl() {
     if (continueUrl) {
