@@ -6,7 +6,9 @@
 <title>Account — Sutura</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="theme-color" content="#4A0F1E">
 <link rel="stylesheet" href="/assets/site.css">
@@ -66,6 +68,10 @@
   // continueUrl is only followed if it points to one of these hosts (prevents open redirects).
   var SAFE_CONTINUE_HOSTS = ["pergamed.com", "www.pergamed.com", "sutura-e0e6f.firebaseapp.com"];
   var FALLBACK_RETURN = { en: "/sutura/", tr: "/tr/sutura/" };
+  // "Open Sutura" button after a completed action (e.g. email verified).
+  // Put the app's link here (custom scheme or universal/app link) when it is known, e.g. "sutura://".
+  // While empty, the page keeps the current button that leads back to the Sutura page.
+  var OPEN_APP_URL = "";
 
   var T = {
     en: {
@@ -73,6 +79,7 @@
       "loading.title": "One moment",
       "loading.body": "Checking your link…",
       back: "Back to the app",
+      open: "Open Sutura",
       backHint: "If the app does not open, switch back to Sutura on your phone and sign in.",
       // verify email
       "verify.ok.title": "Email verified",
@@ -116,6 +123,7 @@
       appline: "Sutura – Plastic Surgery · hesap",
       "loading.title": "Bir saniye",
       "loading.body": "Bağlantınız kontrol ediliyor…",
+      open: "Sutura'yı aç",
       back: "Uygulamaya dön",
       backHint: "Uygulama açılmazsa telefonunuzda Sutura'ya geri dönüp giriş yapın.",
       "verify.ok.title": "E-posta doğrulandı",
@@ -196,6 +204,10 @@
     return FALLBACK_RETURN[lang];
   }
   function backButton() {
+    if (OPEN_APP_URL) {
+      return '<div class="actions"><a class="button primary" id="open-app" href="' + esc(OPEN_APP_URL) + '">' + esc(t("open")) + '</a></div>' +
+             '<p class="muted" style="margin-top:14px">' + esc(t("backHint")) + '</p>';
+    }
     return '<div class="actions"><a class="button primary" id="back" href="' + esc(safeReturnUrl()) + '">' + esc(t("back")) + '</a></div>' +
            '<p class="muted" style="margin-top:14px">' + esc(t("backHint")) + '</p>';
   }

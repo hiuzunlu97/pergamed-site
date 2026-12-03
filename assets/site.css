@@ -307,3 +307,15 @@ details.langs { position: relative; font-size: 0.95rem; font-variation-settings:
   .site-footer .legalname .sep { display: none; }
   .site-footer .legalname .sep + a { display: block; margin-top: 4px; }
 }
+
+/* ---------- store availability (home and Sutura pages) ---------- */
+.stores { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; font-size: 1.02rem; font-variation-settings: "opsz" 18; }
+.stores li { display: flex; align-items: center; gap: 12px; color: var(--ink); }
+.stores a { color: var(--bordeaux); }
+.live-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.live-dot.live { background: #2F8F5B; animation: storeblink 2.4s ease-in-out infinite; }
+.live-dot.pending { background: #D9A21B; animation: storeblink 2.4s ease-in-out infinite; }
+@keyframes storeblink { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .live-dot.live, .live-dot.pending { animation: none; } }
+.avail { margin: 14px 0 0; color: var(--graphite); font-size: 1rem; }
+.section-grid .intro .stores { margin: 4px 0 22px; }
