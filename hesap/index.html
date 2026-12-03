@@ -69,9 +69,8 @@
   var SAFE_CONTINUE_HOSTS = ["pergamed.com", "www.pergamed.com", "sutura-e0e6f.firebaseapp.com"];
   var FALLBACK_RETURN = { en: "/sutura/", tr: "/tr/sutura/" };
   // "Open Sutura" button after a completed action (e.g. email verified).
-  // Put the app's link here (custom scheme or universal/app link) when it is known, e.g. "sutura://".
-  // While empty, the page keeps the current button that leads back to the Sutura page.
-  var OPEN_APP_URL = "";
+  // Opens the app on its sign-in screen. If emptied, the page falls back to the button that leads to the Sutura page.
+  var OPEN_APP_URL = "sutura://login";
 
   var T = {
     en: {
