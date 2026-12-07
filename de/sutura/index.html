@@ -51,7 +51,8 @@
 (function(){var f=document.querySelector('form.notify-form');if(!f||!window.fetch)return;
 f.addEventListener('submit',function(e){e.preventDefault();var b=f.querySelector('button'),m=f.parentNode.querySelector('.notify-msg');
 b.disabled=true;fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}})
-.then(function(r){if(!r.ok)throw 0;f.hidden=true;m.textContent=f.dataset.ok;m.className='notify-msg ok';})
+.then(function(r){if(!r.ok)throw 0;return r.json();})
+.then(function(j){if(!j||j.status!=='success')throw 0;f.hidden=true;m.textContent=f.dataset.ok;m.className='notify-msg ok';})
 .catch(function(){b.disabled=false;m.textContent=f.dataset.err;m.className='notify-msg err';});});})();
 </script>
 <p class="app-langs">Die App gibt es vorerst auf Englisch und Türkisch. Die deutsche Version ist in Vorbereitung.</p>
