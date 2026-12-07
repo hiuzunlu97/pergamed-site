@@ -38,7 +38,22 @@
 <div class="lockup"><img src="/assets/sutura.svg" alt="" width="64" height="64"><span>Un'app di Pergamed · iPhone e Android</span></div>
 <h1>Sutura – Plastic Surgery<span class="dot">.</span></h1>
 <p class="lede">Un compagno di studio per chi si specializza in chirurgia plastica, ricostruttiva ed estetica: dalla chirurgia della mano e dalla microchirurgia alla chirurgia cranio-facciale, estetica e della mammella.</p>
-<ul class="stores"><li><span class="live-dot live" aria-hidden="true"></span><a href="https://play.google.com/store/apps/details?id=com.pergamed.sutura" rel="noopener">Ora su Google Play</a></li><li><span class="live-dot pending" aria-hidden="true"></span><span>App Store: in preparazione</span></li></ul>
+<ul class="stores"><li><span class="live-dot live" aria-hidden="true"></span><a href="https://play.google.com/store/apps/details?id=com.pergamed.sutura" rel="noopener">Ora su Google Play</a></li><li><span class="live-dot pending" aria-hidden="true"></span><span>App Store: in preparazione</span></li></ul><div class="notify" aria-labelledby="notify-h">
+<p class="notify-title" id="notify-h">Ricevi un'e-mail quando Sutura sarà sull'App Store.</p>
+<form class="notify-form" action="https://app.kit.com/forms/10295018/subscriptions" method="post" data-uid="f5fb68fca0" data-ok="Grazie. Ti scriveremo il giorno del lancio." data-err="Invio non riuscito. Riprova.">
+<label class="visually-hidden" for="notify-email">Indirizzo e-mail</label>
+<input id="notify-email" type="email" name="email_address" placeholder="Indirizzo e-mail" autocomplete="email" required>
+<button type="submit" class="button primary">Avvisami</button>
+</form>
+<p class="notify-msg" role="status" aria-live="polite"></p>
+<p class="notify-note">Una sola e-mail il giorno del lancio. Nient'altro. <a href="/privacy/" hreflang="en">Informativa sulla privacy</a> <span class="en-note">(in inglese)</span></p>
+</div><script>
+(function(){var f=document.querySelector('form.notify-form');if(!f||!window.fetch)return;
+f.addEventListener('submit',function(e){e.preventDefault();var b=f.querySelector('button'),m=f.parentNode.querySelector('.notify-msg');
+b.disabled=true;fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}})
+.then(function(r){if(!r.ok)throw 0;f.hidden=true;m.textContent=f.dataset.ok;m.className='notify-msg ok';})
+.catch(function(){b.disabled=false;m.textContent=f.dataset.err;m.className='notify-msg err';});});})();
+</script>
 <p class="app-langs">Per ora l'app è in inglese e in turco. La versione in italiano è in preparazione.</p>
 </div>
 <dl class="figures">
