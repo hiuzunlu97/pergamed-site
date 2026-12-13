@@ -335,3 +335,14 @@ details.langs { position: relative; font-size: 0.95rem; font-variation-settings:
 .notify-msg.ok { color: #2F6F4B; }
 .notify-msg.err { color: #8A1C2C; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Orthognathic Movement Simulator section (Sutura page) */
+.sim-section { display: grid; grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); gap: 32px 64px; align-items: start; }
+.sim-text p { max-width: 30rem; }
+.sim-text .notice { margin: 24px 0; }
+.sim-shot { margin: 0; }
+.sim-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 12px; background: #fff; }
+.sim-shot figcaption { margin-top: 10px; font-size: .85rem; color: var(--graphite); }
+.sim-shot figcaption a { color: inherit; }
+@media (max-width: 860px) { .sim-section { grid-template-columns: minmax(0, 1fr); } }
+#notify, #simulator { scroll-margin-top: 24px; }

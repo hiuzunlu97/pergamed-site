@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="Sutura ortognatik hareket simülatörü Le Fort I sagital split otorotasyon orthognathic movement simulator">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Ortognatik Hareket Simülatörü</title>
+<style>
+:root{--bg:#f4f2ee;--panel:#ffffff;--ink:#1d2430;--mute:#5d6676;--line:#d9d5cc;--accent:#1f5fa8;--onaccent:#ffffff;--stage:#e7e3db;--chip:#ece8e0;--glass:rgba(255,255,255,.86);--red:#c62f2f;--blue:#1f6fd6;--ok:#1d7a46}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#14171c;--panel:#1c2027;--ink:#e8eaee;--mute:#9aa3b2;--line:#303641;--accent:#7db4f0;--onaccent:#10151c;--stage:#0e1115;--chip:#262b34;--glass:rgba(24,28,35,.86);--red:#ff7b7b;--blue:#7db4f0;--ok:#6fd19a}}
+:root[data-theme="dark"]{--bg:#14171c;--panel:#1c2027;--ink:#e8eaee;--mute:#9aa3b2;--line:#303641;--accent:#7db4f0;--onaccent:#10151c;--stage:#0e1115;--chip:#262b34;--glass:rgba(24,28,35,.86);--red:#ff7b7b;--blue:#7db4f0;--ok:#6fd19a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-right)) 32px max(16px,env(safe-area-inset-left))}
+h1{font-size:16px;margin:0}
+.note{color:var(--mute);font-size:12px;margin:1px 0 6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.chips button{font-size:12px;padding:5px 10px}
+.grid{display:block}
+.stagebox{position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:6px}
+#stage{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:10px;overflow:hidden;height:42vh;min-height:250px;touch-action:none;user-select:none;-webkit-user-select:none}
+body.rec #stage{height:56vh}
+@media (min-width:900px){.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}.stagebox{top:8px;align-self:start}#stage,body.rec #stage{height:74vh}}
+#stage canvas{display:block;width:100%;height:100%}
+.ov{position:absolute;display:flex;gap:5px;flex-wrap:wrap}
+.ov.tl{top:6px;left:6px}.ov.tr{top:6px;right:6px;justify-content:flex-end}
+.ov button{font-size:12px;padding:5px 9px;background:var(--glass);border-color:transparent}
+#pin{position:absolute;left:6px;right:6px;bottom:6px;pointer-events:none;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+#pin div{background:var(--glass);border-radius:6px;padding:2px 7px;font-size:12px;font-variant-numeric:tabular-nums}
+#pin b{display:inline-block;min-width:30px}
+#pin .os{font-weight:600}
+#pin .os.red{color:var(--red)}#pin .os.blue{color:var(--blue)}
+#tip{position:absolute;display:none;transform:translate(10px,-50%);pointer-events:none;background:#ffd23f;color:#16202c;font-size:12px;font-weight:600;padding:2px 7px;border-radius:5px;white-space:nowrap}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 10px;cursor:pointer;touch-action:manipulation}
+button.on{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;padding:8px 4px}
+.lab{font-size:12px;color:var(--mute);margin:10px 0 4px}
+.hint{font-size:12px;color:var(--mute);margin:6px 0 0}
+.sl{margin-top:8px}
+.sl .h{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
+.sl .h b{font-variant-numeric:tabular-nums}
+.sl .r{display:flex;align-items:center;gap:8px;margin-top:2px}
+.sl .r button{width:40px;height:36px;padding:0;font-size:18px;line-height:1;flex:none}
+input[type=range]{flex:1;min-width:0;height:36px;margin:0;accent-color:var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:5px 4px;border-bottom:1px solid var(--line)}
+th{font-size:11px;color:var(--mute);font-weight:600}
+tr.p{cursor:pointer}
+tr.p.on td:first-child{color:var(--accent)}
+tr.p td:first-child{font-weight:700}
+tr:last-child td{border-bottom:0}
+.z{color:var(--mute)}
+.red{color:var(--red);font-weight:600}.blue{color:var(--blue);font-weight:600}
+.sub{color:var(--mute);font-size:12px;margin:6px 0 0}
+.att{color:var(--mute);font-size:11px;margin-top:14px}
+#slot{display:none}
+body.slot #slot{display:block}
+body.intro #panel{display:none}
+#slot h2{font-size:16px;margin:0 0 6px}
+#slot p{margin:0 0 8px;font-size:14px;line-height:1.5}
+#slot .step{font-size:12px;color:var(--mute);margin-bottom:4px}
+#slot .chk{font-size:13px;color:var(--mute);margin:0 0 2px}
+#slot .chk.ok{color:var(--ok);font-weight:600}
+#slot .nav{display:flex;gap:6px;margin-top:10px}
+#slot .nav button{flex:1}
+#slot .nav button.skip{flex:none;border-color:transparent;background:transparent;color:var(--mute)}
+#slot .list button{display:block;width:100%;text-align:left;margin-top:6px}
+@media (max-width:899px){
+body.lesson #slot{position:fixed;left:0;right:0;bottom:0;z-index:10;margin:0;border-radius:14px 14px 0 0;border-width:1px 0 0;max-height:36vh;overflow:auto;box-shadow:0 -6px 18px rgba(0,0,0,.14);padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+body.lesson #slot h2{font-size:14px;margin-bottom:4px}
+body.lesson #slot p{font-size:13.5px;line-height:1.45;margin-bottom:6px}
+body.lesson #slot .nav{margin-top:6px}
+body.lesson #slot .nav button{padding:6px 10px}
+body.lesson .wrap{padding-bottom:40vh}
+body.lesson #stage{height:34vh;min-height:220px}
+}
+#brans{display:none}
+#brans .seg{flex-wrap:wrap}
+#brans .seg button{flex:1 1 40%;font-size:13px}
+.foot{display:flex;gap:6px;margin-top:6px}
+.foot button{font-size:12px;padding:5px 10px}
+.links{font-size:13px;margin:14px 0 0;display:none}
+.links a{color:var(--accent);margin-right:14px}
+body.rec .chips,body.rec #slot,body.rec .hint,body.rec .sub,body.rec #tables,body.rec #brans,body.rec h1,body.rec .links{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 id="tTitle"></h1>
+<p class="note" id="tNote"></p>
+<div class="chips"><button id="bLes"></button><button id="bHow"></button><button id="bLang"></button></div>
+
+<div class="grid">
+<div class="stagebox">
+  <div id="stage">
+    <div class="ov tl"><button id="bGhost"></button><button id="bPts"></button></div>
+    <div class="ov tr" id="views"></div>
+    <div id="pin"></div><div id="tip"></div>
+    <div id="load">…</div>
+  </div>
+</div>
+
+<div>
+  <div class="card" id="slot"></div>
+  <div id="panel">
+  <div class="card">
+    <div class="seg" id="selSeg"></div>
+    <p class="hint" id="tHint"></p>
+    <div class="lab" id="tCen"></div>
+    <div class="seg" id="selCen"></div>
+    <div class="lab" id="tMov"></div>
+    <div class="seg" id="selTab"></div>
+    <div id="sliders"></div>
+  </div>
+  <div class="card">
+    <div id="auto"></div>
+    <div class="seg" style="margin-top:12px"><button id="bReset"></button></div>
+  </div>
+  <div id="tables">
+  <div class="card">
+    <table id="num"><thead><tr></tr></thead><tbody></tbody></table>
+    <p class="sub" id="tNumSub"></p>
+  </div>
+  <div class="card">
+    <table id="der"><tbody></tbody></table>
+    <p class="sub" id="tDerSub"></p>
+  </div>
+  </div>
+  <div class="card" id="brans"></div>
+  </div>
+</div>
+</div>
+<p class="att" id="att"></p>
+<div class="foot"><button id="bRec"></button></div>
+<p class="links" id="links"></p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+// Branş sorusu ve mağaza bağlantıları yalnız pergamed.com'da gösterilir (uygulama içinde ve önizlemede gösterilmez).
+var ON_SITE=/(^|\.)pergamed\.com$/.test(location.hostname);
+var BRANCH_URL=ON_SITE?'https://sayac.pergamed.com':'';
+var PLAY_URL='https://play.google.com/store/apps/details?id=com.pergamed.sutura';
+
+// ---------- metinler
+var L={
+tr:{title:'Ortognatik Hareket Simülatörü',note:'Yalnız eğitim amaçlıdır, hasta planlamasında kullanılmaz.',loading:'Model yükleniyor…',loadErr:'Model yüklenemedi: ',
+ lessons:'Dersler',how:'Nasıl çalışır?',other:'English',ghost:'Gölge',points:'Noktalar',reset:'Sıfırla',rec:'Kayıt görünümü',recOff:'Kayıt görünümünden çık',
+ hint:'Yeşil parça, kontrollerin hareket ettirdiği parçadır.',cenLab:'Dönme merkezi',movLab:'Hareket',
+ seg:{max:'Maksilla',dist:'Distal',cplx:'Birlikte'},cen:{ANS:'ANS',Zy:'Zy',PNS:'PNS',U1:'U1'},tab:{t:'Öteleme',r:'Dönme'},
+ sl:{tz:'Ön-arka',ty:'Yukarı-aşağı',tx:'Sağ-sol',rx:'Pitch',rz:'Roll',ry:'Yaw',auto:'Mandibula otorotasyonu'},less:' azalt',more:' artır',
+ dir:{tz:['öne','arkaya'],ty:['yukarı','aşağı'],tx:['sola','sağa'],rx:['saat yönünde','saat yönünün tersine'],rz:['sağ taraf aşağı','sol taraf aşağı'],ry:['sola','sağa'],auto:['kapanma','açılma']},
+ views:{side:'Yandan',below:'Alttan',front:'Önden'},th:['Nokta','Ön-arka','Yukarı-aşağı','Sağ-sol'],
+ numSub:'Değerler mm; başlangıç konumuna göre. Satıra dokununca o nokta görüntünün altına sabitlenir.',derSub:'Sağ ve sol hastaya göredir. Saat yönü, sağ profilden bakışa göredir.',
+ der:{occ:'Oklüzal düzlem',mu:'Üst orta hat',ml:'Alt orta hat',oj:'İnsizörler, yatay',ob:'İnsizörler, dikey',osR:'Proksimal segment, sağ',osL:'Proksimal segment, sol'},
+ w:{mid:'orta hatta',right:'sağda',left:'solda',ojp:'üst önde',ojn:'alt önde',obp:'örtüşme',obn:'açıklık',ov:'binme',gap:'açıklık',none:'temas',edge:'baş başa',R:'Sağ',L:'Sol'},
+ att:'Model: BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. Kemikler kesilerek parçalara ayrılmıştır.',
+ lnPlay:'Sutura, Google Play\'de',lnIos:'iPhone sürümü çıkınca haber ver',lnIosUrl:'https://pergamed.com/tr/sutura/',nav:{skip:'Atla',back:'Geri',next:'İleri',start:'Başla',close:'Kapat',done:'Bitir',all:'Dersler'},lesson:'Ders',todo:'○ Bu adımı modelde uygula',ok:'✓ Tamam',
+ menuT:'Dersler',menuX:'Her ders yaklaşık bir dakika sürer. Adımları modelde kendin uygularsın.',
+ br:{q:'Branşın?',opt:'İsteğe bağlı. Yalnız sayılır; kim olduğun kaydedilmez.',thanks:'Teşekkürler.',o:{plastik:'Plastik cerrahi',cene:'Ağız, diş ve çene cerrahisi',kbb:'KBB',ortodonti:'Ortodonti',diger:'Diğer'}},
+ intro:[
+  ['Bu araç ne yapar','Ortognatik cerrahide çeneler kesilir ve yeni yerlerine taşınır. Burada o hareketleri bir kafatası üzerinde elinle yapar, her noktanın kaç milimetre ve hangi yöne gittiğini aynı anda okursun.','Görüntüyü tek parmakla döndür, iki parmakla yaklaştır ve kaydır.'],
+  ['Parçalar','Kafatası sabittir. Hareket ettirdiğin iki parça vardır: üst çenenin Le Fort I kesisiyle ayrılan parçası (maksilla) ve alt çenenin dişleri taşıyan parçası (distal segment). Şu an ikisi de yeşil ve yerinden ayrılmış gösteriliyor.','Alt çenenin kondili taşıyan iki yan parçası (proksimal segmentler) yerinde kalır; mor tonda gösterilir.'],
+  ['Parça seçimi ve altı hareket','Üstteki üç düğme neyi hareket ettireceğini seçer: yalnız maksilla, yalnız distal segment ya da ikisi birlikte. Yeşil parça, o an kontrollerin hareket ettirdiği parçadır.','Öteleme üç yöndedir: ön-arka, yukarı-aşağı, sağ-sol. Dönme de üç eksendedir: pitch yandan, roll önden, yaw alttan bakınca görülen dönmedir. Şu an maksilla 5 mm öne alınmış durumda.'],
+  ['Dönme merkezi','Bir parçayı döndürdüğünde sonuç, hangi noktanın etrafında döndürdüğüne bağlıdır. Sarı nokta o merkezi gösterir: ANS, zigomatik payanda (Zy), PNS ya da üst insizör ucu (U1). Merkez yerinde kalır; ondan uzaktaki nokta daha uzun yol alır.','Şu an iki çene birlikte ANS etrafında saat yönünde 6° dönmüş durumda. Saat yönü, hastaya sağ profilden bakışa göredir.'],
+  ['Otorotasyon','Alt çene, hiçbir kesi yapılmadan da kondillerin etrafında açılıp kapanır. Otorotasyon kontrolü alt çenenin tamamını iki kondilden geçen eksende döndürür; koyu çizgi o eksendir.','Şu an alt çene 6° açılmış durumda.'],
+  ['Binme ve açıklık','Distal segment döndüğünde proksimal segmentle arasındaki uyum bozulur. Distal segmentin proksimal segmentin içine girdiği tarafta kesi hattı kırmızı, ondan uzaklaştığı tarafta mavi çizilir; miktarı görüntünün altında yazar.','Şu an distal segment yaw ekseninde 4° dönmüş durumda. Araç çarpışma hesabı yapmaz, yalnız gösterir.'],
+  ['Sayılar, gölge, noktalar','Kontrollerin altındaki tablo, her noktanın başlangıca göre yer değiştirmesini verir. Bir satıra dokunursan o nokta görüntünün altına sabitlenir.','"Gölge" başlangıç konumunu soluk gösterir. "Noktalar" ölçüm noktalarını açar; bir noktaya dokununca adı çıkar. "Sıfırla" her şeyi başa alır.']],
+ les:[
+  {t:'Pitch, hangi noktanın etrafında döndürdüğüne bağlıdır',s:[
+   'Maksillayı ve distal segmenti birlikte kilitle. Dönme noktası olarak ANS\'yi seç ve saat yönünde 5° döndür. PNS yukarı çıkar; insizör ucu ve pogonion geriye gider.',
+   'Sıfırla. PNS\'yi seç ve yine saat yönünde 5° döndür. Bu kez maksillanın ön kısmı aşağı iner; insizör ve pogonion geriye ve aşağıya gider. Nokta ne kadar arkadaysa insizördeki ve çene ucundaki dikey etki o kadar büyür.',
+   'Sıfırla. İnsizör ucunu seç ve saat yönünde döndür. İnsizör yerinde kalır, ANS öne gelir, pogonion geriye gider, PNS yükselir.',
+   'Üçünde de iki sayıyı karşılaştır: pogonion her seferinde insizörden daha uzun yol alır, çünkü dönme noktasına daha uzaktır.',
+   'Saat yönünde dönme oklüzal düzlemi dikleştirir ve konkav profilin düzeltilmesine katkı verir; saat yönünün tersine dönme düzlemi yatıklaştırır ve konveks profilin düzeltilmesine katkı verir. Dönme noktası; insizörün, paranazal bölgenin ve çene ucunun varması gereken yere göre seçilir.']},
+  {t:'Yaw ve proksimal segmentte flaring',s:[
+   'Alttan bak. Distal segmenti yaw ekseninde 4° döndür. Bir tarafta distal segment proksimal segmentin üstüne biner (kırmızı), diğer tarafta açıklık oluşur (mavi).',
+   'Binme olan yer, distal segmentin proksimal segmenti dışa iteceği yerdir. Buna flaring denir.',
+   'Dışa açılan proksimal segment döner ve bu dönme kondile aktarılır: tork, kompresyon ve zamanla rezorpsiyon kaygı konusudur. Flaring inferior alveolar sinire de yük bindirebilir, gonial açıları ve alt yüz genişliğini değiştirebilir.',
+   'Şimdi maksillomandibuler kompleksi yaw ekseninde ters yöne döndür; dental orta hattı yüz orta hattında tutarak binme kaybolana kadar devam et.',
+   'Geriye kalan binme, ameliyatta tıraşlanacak kemiktir; plakla zorlanarak kapatılmaz, çünkü segmentleri zorla birleştirmek kondili yerinden oynatır. Proksimal segment olabildiğince az hareket ettirilir.']},
+  {t:'Maksillayı göm, mandibula arkasından gelir',s:[
+   'Yandan bak. Maksillayı 4 mm yukarı al. Dişlerin arasında boşluk açılır.',
+   'Otorotasyon kontrolünü kullan: mandibula bütün olarak kondillerin etrafında, insizörler buluşana kadar kapanır.',
+   'Pogonion sayısını oku. Mandibulada hiçbir kesi yapılmadığı hâlde yukarı ve öne gitmiştir: kapanan mandibula aynı zamanda öne gelir.',
+   'Bu yüzden maksillanın ön-arka konumu serbestçe seçilmez. Alt insizörlerin otorotasyondan sonra vardığı yer belirler; maksillanın onlarla buluşmak için öne alınması gerekebilir.',
+   'Sıfırla ve 2 mm ile 6 mm için tekrarla. Bu kafatasında her milimetre gömmenin çene ucunu ne kadar öne getirdiğini not et.']}]},
+en:{title:'Orthognathic Movement Simulator',note:'For education only. Not for use in patient planning.',loading:'Loading the model…',loadErr:'The model could not be loaded: ',
+ lessons:'Lessons',how:'How it works',other:'Türkçe',ghost:'Ghost',points:'Points',reset:'Reset',rec:'Recording view',recOff:'Leave recording view',
+ hint:'The green segment is the one the controls are moving.',cenLab:'Rotation centre',movLab:'Movement',
+ seg:{max:'Maxilla',dist:'Distal',cplx:'Together'},cen:{ANS:'ANS',Zy:'Zy',PNS:'PNS',U1:'U1'},tab:{t:'Translation',r:'Rotation'},
+ sl:{tz:'Front–back',ty:'Up–down',tx:'Right–left',rx:'Pitch',rz:'Roll',ry:'Yaw',auto:'Mandibular autorotation'},less:', decrease',more:', increase',
+ dir:{tz:['forward','back'],ty:['up','down'],tx:['left','right'],rx:['clockwise','counterclockwise'],rz:['right side down','left side down'],ry:['to the left','to the right'],auto:['closing','opening']},
+ views:{side:'Side',below:'Below',front:'Front'},th:['Point','Front–back','Up–down','Right–left'],
+ numSub:'Values in mm, from the starting position. Tap a row to pin that point below the image.',derSub:'Right and left are the patient\'s. Clockwise is as seen from the right profile.',
+ der:{occ:'Occlusal plane',mu:'Upper midline',ml:'Lower midline',oj:'Incisors, horizontal',ob:'Incisors, vertical',osR:'Proximal segment, right',osL:'Proximal segment, left'},
+ w:{mid:'on the midline',right:'to the right',left:'to the left',ojp:'upper ahead',ojn:'lower ahead',obp:'overlap',obn:'open',ov:'overlap',gap:'gap',none:'in contact',edge:'edge to edge',R:'Right',L:'Left'},
+ att:'Model: BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. The bones were cut into segments.',
+ lnPlay:'Sutura on Google Play',lnIos:'Tell me when the iPhone version is out',lnIosUrl:'https://pergamed.com/sutura/',nav:{skip:'Skip',back:'Back',next:'Next',start:'Start',close:'Close',done:'Finish',all:'Lessons'},lesson:'Lesson',todo:'○ Do this step on the model',ok:'✓ Done',
+ menuT:'Lessons',menuX:'Each lesson takes about a minute. You carry out the steps on the model yourself.',
+ br:{q:'Your specialty?',opt:'Optional. Only counted; nothing about you is stored.',thanks:'Thank you.',o:{plastik:'Plastic surgery',cene:'Oral and maxillofacial surgery',kbb:'ENT',ortodonti:'Orthodontics',diger:'Other'}},
+ intro:[
+  ['What this tool does','In orthognathic surgery the jaws are cut and moved to a new position. Here you make those movements by hand on a skull and read, as you go, how many millimeters each point travels and in which direction.','Rotate the view with one finger; use two to zoom and pan.'],
+  ['The segments','The skull is fixed. You move two segments: the part of the upper jaw freed by the Le Fort I cut (maxilla) and the tooth-bearing part of the lower jaw (distal segment). Both are shown in green here, pulled away from their place.','The two side parts of the lower jaw that carry the condyles (proximal segments) stay where they are; they are shown in purple.'],
+  ['Choosing a segment, six movements','The three buttons at the top choose what you move: the maxilla alone, the distal segment alone, or both together. The green segment is the one the controls are moving.','Translation runs in three directions: front–back, up–down, right–left. Rotation has three axes: pitch is the rotation you see from the side, roll from the front, yaw from below. Here the maxilla has been advanced 5 mm.'],
+  ['Rotation centre','When you rotate a segment, the result depends on the point you rotate around. The yellow dot marks that centre: ANS, the zygomatic buttress (Zy), PNS or the upper incisor tip (U1). The centre stays put; a point further from it travels further.','Here both jaws have been rotated together 6° clockwise around ANS. Clockwise is as seen from the patient\'s right profile.'],
+  ['Autorotation','With no cut at all, the lower jaw opens and closes around the condyles. The autorotation control turns the whole mandible about the axis through the two condyles; the dark line is that axis.','Here the mandible is 6° open.'],
+  ['Overlap and gap','When the distal segment rotates, it no longer fits the proximal segments. On the side where it moves into the proximal segment the cut line is drawn red; on the side where it moves away, blue. The amount is written below the image.','Here the distal segment has been rotated 4° in yaw. The tool does not calculate collisions; it only shows them.'],
+  ['Numbers, ghost, points','The table below the controls gives each point\'s displacement from the starting position. Tap a row to pin that point below the image.','"Ghost" shows the starting position faintly. "Points" turns on the measurement points; tap one to see its name. "Reset" takes everything back to the start.']],
+ les:[
+  {t:'Pitch depends on the point you rotate around',s:[
+   'Lock the maxilla and the distal segment together. Choose ANS as the rotation point and rotate 5° clockwise. PNS moves up; the incisor tip and pogonion move back.',
+   'Reset. Choose PNS and rotate 5° clockwise again. Now the front of the maxilla moves down, and the incisor and pogonion travel back and down. The further back the point, the larger the vertical effect at the incisor and the chin.',
+   'Reset. Choose the incisor tip and rotate clockwise. The incisor stays where it is, ANS comes forward, pogonion goes back and PNS rises.',
+   'In all three, compare the two numbers: pogonion always travels further than the incisor, because it lies further from the rotation point.',
+   'Clockwise rotation steepens the occlusal plane and adds to the correction of a concave profile; counterclockwise rotation flattens it and adds to the correction of a convex profile. The rotation point is chosen from where the incisor, the paranasal area and the chin need to end up.']},
+  {t:'Yaw and flaring of the proximal segment',s:[
+   'Look from below. Rotate the distal segment 4° in yaw. On one side the distal segment now overlaps the proximal segment (red); on the other a gap opens (blue).',
+   'The overlap is where the distal segment would push the proximal segment outward. This is flaring.',
+   'A flared proximal segment is twisted, and the twist is passed to the condyle: torque, compression and, in time, resorption are the concern. Flaring can also load the inferior alveolar nerve and change the gonial angles and the width of the lower face.',
+   'Now rotate the maxillomandibular complex in yaw the other way, keeping the dental midline on the facial midline, until the overlap is gone.',
+   'What overlap remains is bone to be trimmed at surgery, not forced shut with the plate: forcing the segments together displaces the condyle. Move the proximal segment as little as possible.']},
+  {t:'Impact the maxilla and the mandible follows',s:[
+   'Look from the side. Move the maxilla 4 mm up. A space opens between the teeth.',
+   'Use the autorotation control: the whole mandible closes around the condyles until the incisors meet.',
+   'Read pogonion. It has moved up and forward, although no cut was made in the mandible: a mandible that closes also comes forward.',
+   'So the front-to-back position of the maxilla is not chosen freely. It is set by where the lower incisors arrive after autorotation, and the maxilla may have to be advanced to meet them.',
+   'Reset and repeat with 2 mm and 6 mm. Note how much chin advancement each millimeter of impaction gives on this skull.']}]}};
+// İngilizce nokta adları (Türkçeleri modelle gelir)
+var LMEN={ANS:['ANS','Anterior nasal spine'],PNS:['PNS','Posterior nasal spine'],U1:['U1','Upper incisor tip (midpoint of the two centrals)'],L1:['L1','Lower incisor tip (midpoint of the two centrals)'],
+ ZyR:['Zy R','Zygomatic buttress, right'],ZyL:['Zy L','Zygomatic buttress, left'],U3R:['U3 R','Upper canine cusp tip, right'],U3L:['U3 L','Upper canine cusp tip, left'],
+ U6R:['U6 R','Upper first molar mesiobuccal cusp, right'],U6L:['U6 L','Upper first molar mesiobuccal cusp, left'],Pog:['Pog','Pogonion'],Me:['Me','Menton'],
+ CoR:['Co R','Condylar head centre, right'],CoL:['Co L','Condylar head centre, left'],GoR:['Go R','Gonion, right'],GoL:['Go L','Gonion, left']};
+var lang=(function(){var q=/[?&]lang=(tr|en)/.exec(location.search),s=null;try{s=localStorage.getItem('sim_lang')}catch(e){}
+  return q?q[1]:(s==='tr'||s==='en')?s:(/^tr/i.test(navigator.language||'')?'tr':'en')})(),S=L[lang];
+function lmShort(k){return lang==='en'?LMEN[k][0]:LM[k].short}
+function lmName(k){return lang==='en'?LMEN[k][1]:LM[k].name}
+var NUM=['U1','L1','ANS','PNS','Pog','Me','U3R','U3L','U6R','U6L'];
+var RANGE={t:12,r:12,auto:12},STEP=0.5;
+
+// ---------- durum
+var st={sel:'max',cen:'ANS',tab:'t',auto:0,ghost:false,pts:false,pose:{max:zero(),dist:zero(),cplx:zero()},pin:['U1','Pog'],pinOb:false,tip:null,osOff:false};
+function zero(){return {tx:0,ty:0,tz:0,rx:0,ry:0,rz:0}}
+
+// ---------- sahne
+var $=function(id){return document.getElementById(id)};
+var stage=$('stage'),tipEl=$('tip'),pinEl=$('pin');
+var css=function(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()};
+var renderer=new THREE.WebGLRenderer({antialias:true});var PR=Math.min(window.devicePixelRatio||1,2);renderer.setPixelRatio(PR);
+stage.insertBefore(renderer.domElement,stage.firstChild);
+var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,10,3000);
+scene.add(new THREE.HemisphereLight(0xffffff,0x555560,0.78));
+var dl=new THREE.DirectionalLight(0xffffff,0.6);cam.add(dl);dl.position.set(-0.5,0.8,1);scene.add(cam);
+var orb={th:-0.8,ph:1.4,r:430,t:new THREE.Vector3(0,-62,58)},need=true;
+function grp(parent){var g=new THREE.Group();g.matrixAutoUpdate=false;(parent||scene).add(g);return g}
+var gCran=grp(),gMax=grp(),gMand=grp(),gDist=grp(gMand),gProxR=grp(gMand),gProxL=grp(gMand),gGhost=grp(),gMark=grp();
+gGhost.visible=false;
+var HOME={cran:gCran,lf:gMax,distal:gDist,proxR:gProxR,proxL:gProxL};
+var BONE=0xE9DFCB,BONE_SEL=0x9FD6C6,PROX=0xCDC4E4,CUT=0xCDBFA4,TOOTH=0xF7F4EC;
+var mesh={},LM={},lmMarks=[],osteo=[],cenMark,zyLine,autoLine;
+
+function size(){var w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();need=true}
+function place(){var s=Math.sin(orb.ph);cam.position.set(orb.t.x+orb.r*s*Math.sin(orb.th),orb.t.y+orb.r*Math.cos(orb.ph),orb.t.z+orb.r*s*Math.cos(orb.th));cam.up.set(0,1,0);cam.lookAt(orb.t);cam.updateMatrixWorld()}
+var v3=new THREE.Vector3();
+function toScreen(p){v3.copy(p).project(cam);return {x:(v3.x+1)/2*stage.clientWidth,y:(1-v3.y)/2*stage.clientHeight,ok:v3.z<1}}
+function frame(){requestAnimationFrame(frame);if(!need)return;need=false;place();renderer.setClearColor(new THREE.Color(css('--stage')||'#e7e3db'));renderer.render(scene,cam);
+  if(st.tip&&st.pts){var s=toScreen(cur[st.tip]);tipEl.style.display=s.ok?'block':'none';tipEl.style.left=s.x+'px';tipEl.style.top=s.y+'px'}else tipEl.style.display='none'}
+
+// ---------- döndürme, yaklaştırma, kaydırma, dokunma
+var ptrs={},last=null,down=null;
+function pan(dx,dy){var k=orb.r*0.00125;var right=new THREE.Vector3().setFromMatrixColumn(cam.matrix,0),up=new THREE.Vector3().setFromMatrixColumn(cam.matrix,1);orb.t.addScaledVector(right,-dx*k).addScaledVector(up,dy*k)}
+var cv=renderer.domElement;
+cv.addEventListener('pointerdown',function(e){animId++;cv.setPointerCapture(e.pointerId);ptrs[e.pointerId]={x:e.clientX,y:e.clientY};last=null;down={x:e.clientX,y:e.clientY,t:Date.now(),n:Object.keys(ptrs).length}});
+cv.addEventListener('pointermove',function(e){if(!ptrs[e.pointerId])return;var p=ptrs[e.pointerId],dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;var ids=Object.keys(ptrs);
+  if(ids.length===1){if(e.shiftKey||e.buttons===2)pan(dx,dy);else{orb.th-=dx*0.008;orb.ph=Math.min(3.1,Math.max(0.04,orb.ph-dy*0.008))}}
+  else if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;if(last){orb.r=Math.min(1500,Math.max(60,orb.r*last.d/d));pan(cx-last.cx,cy-last.cy)}last={d:d,cx:cx,cy:cy}}
+  need=true});
+function up(e){if(ptrs[e.pointerId]&&down&&down.n===1&&Date.now()-down.t<450&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<7)tap(e);delete ptrs[e.pointerId];last=null}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',function(e){delete ptrs[e.pointerId];last=null});
+cv.addEventListener('wheel',function(e){e.preventDefault();orb.r=Math.min(1500,Math.max(60,orb.r*Math.exp(e.deltaY*0.0012)));need=true},{passive:false});
+cv.addEventListener('contextmenu',function(e){e.preventDefault()});
+window.addEventListener('resize',size);
+if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){need=true});
+function tap(e){if(!st.pts){return}var r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,best=null,bd=26;
+  Object.keys(cur).forEach(function(k){var s=toScreen(cur[k]);if(!s.ok)return;var d=Math.hypot(s.x-x,s.y-y);if(d<bd){bd=d;best=k}});
+  st.tip=best;if(best)tipEl.textContent=lmShort(best)+' · '+lmName(best);need=true}
+
+// ---------- hareket hesabı
+var M4=THREE.Matrix4,V3=THREE.Vector3,rad=Math.PI/180,X=new V3(1,0,0);
+var mM=new M4(),mD=new M4(),mC=new M4(),mA=new M4(),mMax=new M4(),mDist=new M4(),mDistW=new M4();
+function poseM(p,c,ax,out){ // önce merkez etrafında dönme, sonra öteleme
+  var R=new M4().makeRotationY(p.ry*rad).multiply(new M4().makeRotationZ(p.rz*rad)).multiply(new M4().makeRotationAxis(ax,p.rx*rad));
+  return out.makeTranslation(c.x+p.tx,c.y+p.ty,c.z+p.tz).multiply(R).multiply(new M4().makeTranslation(-c.x,-c.y,-c.z))}
+function centre(){ // seçili dönme merkezi (başlangıç konumu) ve pitch ekseni
+  if(st.cen==='Zy'){var a=LM.ZyR.v,b=LM.ZyL.v;return {c:a.clone().add(b).multiplyScalar(0.5),ax:b.clone().sub(a).normalize()}}
+  return {c:LM[st.cen].v.clone(),ax:X.clone()}}
+var cur={},rest={};
+function solve(){
+  var ce=centre();
+  poseM(st.pose.max,ce.c,ce.ax,mM);poseM(st.pose.dist,ce.c,ce.ax,mD);
+  // birlikte hareket: merkez, maksillanın o anki konumundaki nokta
+  var cC=ce.c.clone().applyMatrix4(mM),axC=ce.ax.clone().transformDirection(mM);
+  poseM(st.pose.cplx,cC,axC,mC);
+  // otorotasyon: iki kondil merkezinden geçen eksen; kapanma, sağ profilden saat yönünün tersine
+  var co=LM.CoR.v,ca=LM.CoL.v.clone().sub(co).normalize();
+  mA.makeTranslation(co.x,co.y,co.z).multiply(new M4().makeRotationAxis(ca,-st.auto*rad)).multiply(new M4().makeTranslation(-co.x,-co.y,-co.z));
+  mMax.multiplyMatrices(mC,mM);mDist.multiplyMatrices(mC,mD);mDistW.multiplyMatrices(mA,mDist);
+  gMax.matrix.copy(mMax);gMand.matrix.copy(mA);gDist.matrix.copy(mDist);
+  [gMax,gMand,gDist].forEach(function(g){g.matrixWorldNeedsUpdate=true});
+  Object.keys(LM).forEach(function(k){var Lk=LM[k],m=Lk.seg==='lf'?mMax:Lk.seg==='distal'?mDistW:(Lk.seg==='cran'?null:mA);cur[k].copy(Lk.v);if(m)cur[k].applyMatrix4(m)});
+  lmMarks.forEach(function(o){o.mesh.position.copy(cur[o.id])});
+  // dönme merkezi işareti: seçili parçayla birlikte gider
+  var own=st.sel==='dist'?mDistW:mMax;
+  cenMark.position.copy(ce.c).applyMatrix4(own);
+  if(st.cen==='Zy'){var a=LM.ZyR.v.clone().applyMatrix4(own),b=LM.ZyL.v.clone().applyMatrix4(own),d=b.clone().sub(a).multiplyScalar(0.12);setLine(zyLine,a.sub(d),b.add(d));zyLine.visible=true}else zyLine.visible=false;
+  autoLine.visible=st.auto!==0;
+  osteoUpdate();numbers();need=true}
+var animId=0,setGhost;
+function go(tp,ta,view,ms){ // konumu ve görüşü yumuşak geçişle hedefe götürür
+  var id=++animId,p0=JSON.parse(JSON.stringify(st.pose)),a0=st.auto,o0=[orb.th,orb.ph,orb.r,orb.t.x,orb.t.y,orb.t.z],t0=performance.now();
+  if(view&&Math.abs(view[0]-o0[0])>Math.PI)o0[0]+=(view[0]>o0[0]?1:-1)*2*Math.PI;
+  function end(k){
+    if(tp)Object.keys(tp).forEach(function(sg){Object.keys(tp[sg]).forEach(function(key){st.pose[sg][key]=p0[sg][key]+(tp[sg][key]-p0[sg][key])*k})});
+    if(ta!=null)st.auto=a0+(ta-a0)*k;
+    if(view){orb.th=o0[0]+(view[0]-o0[0])*k;orb.ph=o0[1]+(view[1]-o0[1])*k;orb.r=o0[2]+(view[2]-o0[2])*k;orb.t.set(o0[3]+(view[3]-o0[3])*k,o0[4]+(view[4]-o0[4])*k,o0[5]+(view[5]-o0[5])*k)}
+    solve()}
+  (function tick(now){if(id!==animId){return}var k=Math.min(1,(now-t0)/ms);end(k*k*(3-2*k));if(k<1)requestAnimationFrame(tick)})(t0)}
+function finishAnim(tp,ta){animId++;if(tp)st.pose=tp;if(ta!=null)st.auto=ta}
+function P(o){var z={max:zero(),dist:zero(),cplx:zero()};Object.keys(o||{}).forEach(function(sg){Object.keys(o[sg]).forEach(function(k){z[sg][k]=o[sg][k]})});return z}
+var VIEW={side:[-Math.PI/2,Math.PI/2,430,0,-62,58],below:[0,3.02,430,0,-80,48],front:[0,1.5,430,0,-62,58],q:[-0.8,1.4,430,0,-62,58]};
+function setLine(l,a,b){var p=l.geometry.attributes.position;p.setXYZ(0,a.x,a.y,a.z);p.setXYZ(1,b.x,b.y,b.z);p.needsUpdate=true}
+
+// ---------- osteotomi hattı: taraf başına tek değer. Sagital ayrım yüzünde distal segment
+// proksimal segmentin içine giriyorsa binme (kırmızı), uzaklaşıyorsa açıklık (mavi).
+var osStat={R:0,L:0},tv=new V3(),RED=new THREE.Color(0xd23a3a),BLUE=new THREE.Color(0x2f7fe0);
+function osteoUpdate(){
+  osteo.forEach(function(o){var sum=0,mx=0,mn=0;for(var j=0;j<o.idx.length;j++){var i=o.idx[j];tv.set(o.p[i*3],o.p[i*3+1],o.p[i*3+2]).applyMatrix4(mDist);
+      var s=(tv.x-o.p[i*3])*o.nr[i*3]+(tv.y-o.p[i*3+1])*o.nr[i*3+1]+(tv.z-o.p[i*3+2])*o.nr[i*3+2];sum+=s;if(s>mx)mx=s;if(s<mn)mn=s}
+    var v=sum>=0?mx:mn;if(Math.abs(v)<0.25||st.osOff)v=0;osStat[o.side]=v;o.tube.visible=v!==0;if(v!==0)o.tube.material.color.copy(v>0?RED:BLUE)})}
+
+// ---------- sayılar
+function f1(v){var s=Math.abs(v).toFixed(1);return lang==='tr'?s.replace('.',','):s}
+function word(v,dir,unit){return Math.abs(v)<0.05?'<span class="z">0</span>':f1(v)+(unit||'')+' '+(v>0?dir[0]:dir[1])}
+var cells={},derCells={};
+function occ(Pt){var my=(Pt.U6R.y+Pt.U6L.y)/2,mz=(Pt.U6R.z+Pt.U6L.z)/2;return Math.atan2(my-Pt.U1.y,Pt.U1.z-mz)/rad}
+function overbite(){return cur.L1.y-cur.U1.y}
+function obText(){var ob=overbite();return Math.abs(ob)<0.05?S.w.edge:f1(ob)+' mm '+(ob>0?S.w.obp:S.w.obn)}
+function numbers(){
+  if(!cells.U1)return;
+  NUM.forEach(function(k){var d=tv.copy(cur[k]).sub(rest[k]),c=cells[k];c[0].innerHTML=word(d.z,S.dir.tz);c[1].innerHTML=word(d.y,S.dir.ty);c[2].innerHTML=word(d.x,S.dir.tx)});
+  var o0=occ(rest),o1=occ(cur),dd=o1-o0;
+  derCells.occ.innerHTML=f1(o1)+'°'+(Math.abs(dd)<0.05?'':' ('+word(dd,S.dir.rx,'°')+')');
+  function mid(x){return Math.abs(x)<0.05?S.w.mid:f1(x)+' mm '+(x>0?S.w.left:S.w.right)}
+  derCells.mu.textContent=mid(cur.U1.x);derCells.ml.textContent=mid(cur.L1.x);
+  var oj=cur.U1.z-cur.L1.z;
+  derCells.oj.textContent=Math.abs(oj)<0.05?S.w.edge:f1(oj)+' mm '+(oj>0?S.w.ojp:S.w.ojn);
+  derCells.ob.textContent=obText();
+  var osHtml='';[['osR','R'],['osL','L']].forEach(function(a){var v=osStat[a[1]],t=v?f1(v)+' mm '+(v>0?S.w.ov:S.w.gap):'';derCells[a[0]].innerHTML=v?'<span class="'+(v>0?'red':'blue')+'">'+t+'</span>':'<span class="z">'+S.w.none+'</span>';
+    if(v)osHtml+='<div class="os '+(v>0?'red':'blue')+'">'+S.w[a[1]]+': '+t+'</div>'});
+  pinEl.innerHTML=st.pin.map(function(k){var d=tv.copy(cur[k]).sub(rest[k]),parts=[];if(Math.abs(d.z)>=0.05)parts.push(word(d.z,S.dir.tz));if(Math.abs(d.y)>=0.05)parts.push(word(d.y,S.dir.ty));if(Math.abs(d.x)>=0.05)parts.push(word(d.x,S.dir.tx));return '<div><b>'+lmShort(k)+'</b> '+(parts.length?parts.join(' · '):'0')+'</div>'}).join('')
+    +(st.pinOb?'<div>'+S.der.ob+': '+obText()+'</div>':'')+osHtml;
+  sliderText();lessonCheck()}
+
+// ---------- kontroller
+var slEls={},refSeg,refCen;
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function choice(host,items,get,set){host.innerHTML='';var bs={};Object.keys(items).forEach(function(k){var b=el('button',null,items[k]);b.onclick=function(){set(k);refresh()};host.appendChild(b);bs[k]=b});
+  function refresh(){Object.keys(bs).forEach(function(k){bs[k].classList.toggle('on',get()===k)})}refresh();return refresh}
+function slider(host,key,range,get,set){var box=el('div','sl'),h=el('div','h'),name=el('span',null,S.sl[key]),val=el('b'),r=el('div','r'),m=el('button',null,'−'),inp=el('input'),p=el('button',null,'+');
+  inp.type='range';inp.min=-range;inp.max=range;inp.step=STEP;inp.setAttribute('aria-label',S.sl[key]);m.setAttribute('aria-label',S.sl[key]+S.less);p.setAttribute('aria-label',S.sl[key]+S.more);
+  function put(v){animId++;v=Math.max(-range,Math.min(range,Math.round(v/STEP)*STEP));set(v);solve()}
+  inp.oninput=function(){put(parseFloat(inp.value))};m.onclick=function(){put(get()-STEP)};p.onclick=function(){put(get()+STEP)};
+  h.appendChild(name);h.appendChild(val);r.appendChild(m);r.appendChild(inp);r.appendChild(p);box.appendChild(h);box.appendChild(r);host.appendChild(box);
+  slEls[key]={box:box,inp:inp,val:val,get:get};return box}
+function sliderText(){Object.keys(slEls).forEach(function(k){var s=slEls[k],v=s.get();s.inp.value=v;var unit=(k[0]==='t')?' mm':'°';s.val.innerHTML=Math.abs(v)<0.05?'<span class="z">0</span>':f1(v)+unit+' '+(v>0?S.dir[k][0]:S.dir[k][1])})}
+function highlight(){var sel=st.sel;mesh.lf.material.color.set(sel!=='dist'?BONE_SEL:BONE);mesh.distal.material.color.set(sel!=='max'?BONE_SEL:BONE);
+  ['tx','ty','tz'].forEach(function(k){slEls[k].box.style.display=st.tab==='t'?'':'none'});['rx','rz','ry'].forEach(function(k){slEls[k].box.style.display=st.tab==='r'?'':'none'})}
+function pinRows(){var tb=document.querySelector('#num tbody');Array.prototype.forEach.call(tb.children,function(r,j){r.classList.toggle('on',st.pin.indexOf(NUM[j])>=0)})}
+function ui(){ // dil değişince yeniden kurulur
+  document.documentElement.lang=lang;document.title=S.title;
+  $('tTitle').textContent=S.title;$('tNote').textContent=S.note;$('bLes').textContent=S.lessons;$('bHow').textContent=S.how;$('bLang').textContent=S.other;
+  $('bGhost').textContent=S.ghost;$('bPts').textContent=S.points;$('bReset').textContent=S.reset;$('tHint').textContent=S.hint;$('tCen').textContent=S.cenLab;$('tMov').textContent=S.movLab;
+  $('tNumSub').textContent=S.numSub;$('tDerSub').textContent=S.derSub;$('att').textContent=S.att;$('bRec').textContent=document.body.classList.contains('rec')?S.recOff:S.rec;
+  refSeg=choice($('selSeg'),S.seg,function(){return st.sel},function(k){st.sel=k;highlight();solve()});
+  refCen=choice($('selCen'),S.cen,function(){return st.cen},function(k){st.cen=k;solve()});
+  choice($('selTab'),S.tab,function(){return st.tab},function(k){st.tab=k;highlight()});
+  var host=$('sliders');host.innerHTML='';$('auto').innerHTML='';slEls={};
+  ['tz','ty','tx'].forEach(function(k){slider(host,k,RANGE.t,function(){return st.pose[st.sel][k]},function(v){st.pose[st.sel][k]=v})});
+  ['rx','rz','ry'].forEach(function(k){slider(host,k,RANGE.r,function(){return st.pose[st.sel][k]},function(v){st.pose[st.sel][k]=v})});
+  slider($('auto'),'auto',RANGE.auto,function(){return st.auto},function(v){st.auto=v});
+  var vh=$('views');vh.innerHTML='';
+  Object.keys(S.views).forEach(function(k){var b=el('button',null,S.views[k]);b.onclick=function(){go(null,null,VIEW[k],350)};vh.appendChild(b)});
+  var hr=document.querySelector('#num thead tr');hr.innerHTML='';S.th.forEach(function(t){hr.appendChild(el('th',null,t))});
+  var tb=document.querySelector('#num tbody');tb.innerHTML='';
+  NUM.forEach(function(k){var tr=el('tr','p'),a=el('td',null,lmShort(k));tr.appendChild(a);cells[k]=[el('td'),el('td'),el('td')];cells[k].forEach(function(c){tr.appendChild(c)});tr.title=lmName(k);
+    tr.onclick=function(){var i=st.pin.indexOf(k);if(i>=0)st.pin.splice(i,1);else{st.pin.push(k);if(st.pin.length>3)st.pin.shift()}pinRows();numbers()};tb.appendChild(tr)});
+  pinRows();
+  var db=document.querySelector('#der tbody');db.innerHTML='';
+  Object.keys(S.der).forEach(function(k){var tr=el('tr');tr.appendChild(el('td',null,S.der[k]));derCells[k]=el('td');tr.appendChild(derCells[k]);db.appendChild(tr)});
+  if(st.tip)tipEl.textContent=lmShort(st.tip)+' · '+lmName(st.tip);
+  var ln=$('links');ln.innerHTML='';if(ON_SITE){ln.style.display='block';[[S.lnPlay,PLAY_URL],[S.lnIos,S.lnIosUrl]].forEach(function(a){var x=el('a',null,a[0]);x.href=a[1];x.target='_blank';x.rel='noopener';ln.appendChild(x)})}
+  highlight();numbers();slotRender();branch()}
+function once(){ // dile bağlı olmayan bağlantılar
+  $('bReset').onclick=function(){go(P(),0,null,220)};
+  var bg=$('bGhost'),bp=$('bPts');
+  setGhost=function(on){st.ghost=on;bg.classList.toggle('on',on);gGhost.visible=on;need=true};bg.onclick=function(){setGhost(!st.ghost)};
+  bp.onclick=function(){st.pts=!st.pts;bp.classList.toggle('on',st.pts);lmMarks.forEach(function(o){o.mesh.visible=st.pts});if(!st.pts)st.tip=null;need=true};
+  $('bLang').onclick=function(){lang=lang==='tr'?'en':'tr';S=L[lang];try{localStorage.setItem('sim_lang',lang)}catch(e){}ui()};
+  $('bHow').onclick=function(){window.scrollTo(0,0);introShow(0)};
+  $('bLes').onclick=function(){window.scrollTo(0,0);if(slot.mode==='intro')introEnd(true);slot={mode:'menu'};slotRender()};
+  $('bRec').onclick=function(){var on=document.body.classList.toggle('rec');$('bRec').textContent=on?S.recOff:S.rec;window.scrollTo(0,0);setTimeout(size,0)};
+  if(/[?&](kayit|rec)=1/.test(location.search)){document.body.classList.add('rec')}}
+
+// ---------- tanıtım ve dersler: aynı kartta gösterilir
+var INTRO=[{sel:'max',pose:{},auto:0,view:'q'},{sel:'cplx',pose:{max:{ty:-5},dist:{ty:-12,tz:4}},auto:0,view:'q'},{sel:'max',pose:{max:{tz:5}},auto:0,view:'side',ghost:true},
+ {sel:'cplx',pose:{cplx:{rx:6}},auto:0,view:'side',ghost:true},{sel:'max',pose:{},auto:-6,view:'side',ghost:true},{sel:'dist',pose:{dist:{ry:4}},auto:0,view:'below',os:true},{sel:'max',pose:{},auto:0,view:'q'}];
+// Her dersin başlangıç görünümü, sabitlenen noktalar ve adım koşulları (koşulsuz adım: yalnız okunur)
+function eq(a,b){return Math.abs(a-b)<0.01}
+var LES=[
+ {view:'side',pin:['U1','Pog','PNS'],osOff:true,chk:[function(){return st.sel==='cplx'&&st.cen==='ANS'&&eq(st.pose.cplx.rx,5)},function(){return st.sel==='cplx'&&st.cen==='PNS'&&eq(st.pose.cplx.rx,5)},function(){return st.sel==='cplx'&&st.cen==='U1'&&st.pose.cplx.rx>0},null,null]},
+ {view:'below',pin:['L1','Pog'],chk:[function(){return eq(Math.abs(st.pose.dist.ry),4)},null,null,function(){return st.pose.dist.ry!==0&&st.pose.cplx.ry!==0&&osStat.R===0&&osStat.L===0},null]},
+ {view:'side',pin:['U1','Pog'],ob:true,osOff:true,chk:[function(){return eq(st.pose.max.ty,4)},function(){var ob=overbite();return st.auto>0&&ob>=0&&ob<=2.2},null,null,null]}];
+var slot={mode:null},stepDone=false;
+function navBtn(txt,cls,fn){var b=el('button',cls,txt);b.onclick=fn;return b}
+function slotRender(){var c=$('slot');c.innerHTML='';document.body.classList.toggle('slot',!!slot.mode);document.body.classList.toggle('intro',slot.mode==='intro');var wasL=document.body.classList.contains('lesson'),isL=slot.mode==='lesson';document.body.classList.toggle('lesson',isL);if(wasL!==isL)setTimeout(size,0);if(!slot.mode)return;
+  var nav=el('div','nav');
+  if(slot.mode==='intro'){var s=S.intro[slot.i],n=INTRO.length;c.appendChild(el('div','step',(slot.i+1)+' / '+n));c.appendChild(el('h2',null,s[0]));c.appendChild(el('p',null,s[1]));c.appendChild(el('p',null,s[2]));
+    nav.appendChild(navBtn(S.nav.skip,'skip',function(){introEnd()}));if(slot.i)nav.appendChild(navBtn(S.nav.back,null,function(){introShow(slot.i-1)}));
+    nav.appendChild(navBtn(slot.i===n-1?S.nav.start:S.nav.next,'on',function(){if(slot.i<n-1)introShow(slot.i+1);else introEnd()}))}
+  else if(slot.mode==='menu'){if(st.pinOb||st.osOff){st.pinOb=false;st.osOff=false;solve()}c.appendChild(el('h2',null,S.menuT));c.appendChild(el('p',null,S.menuX));var list=el('div','list');
+    S.les.forEach(function(le,i){list.appendChild(navBtn((i+1)+'. '+le.t,null,function(){lessonStart(i)}))});c.appendChild(list);nav.appendChild(navBtn(S.nav.close,'skip',function(){slot={mode:null};slotRender()}))}
+  else{var le=S.les[slot.l],def=LES[slot.l],n2=le.s.length;c.appendChild(el('div','step',S.lesson+' '+(slot.l+1)+' · '+(slot.i+1)+' / '+n2));c.appendChild(el('h2',null,le.t));c.appendChild(el('p',null,le.s[slot.i]));
+    if(def.chk[slot.i]){var k=el('div','chk');k.id='chk';c.appendChild(k)}
+    nav.appendChild(navBtn(S.nav.all,'skip',function(){slot={mode:'menu'};slotRender()}));if(slot.i)nav.appendChild(navBtn(S.nav.back,null,function(){lessonStep(slot.i-1)}));
+    nav.appendChild(navBtn(slot.i===n2-1?S.nav.done:S.nav.next,'on',function(){if(slot.i<n2-1)lessonStep(slot.i+1);else{slot={mode:'menu'};slotRender()}}));
+    c.appendChild(nav);lessonCheck();return}
+  c.appendChild(nav)}
+function introShow(i){var d=INTRO[i];slot={mode:'intro',i:i};st.sel=d.sel;st.cen='ANS';st.osOff=!d.os;st.pinOb=false;refSeg();refCen();highlight();setGhost(!!d.ghost);slotRender();go(P(d.pose),d.auto,VIEW[d.view],650)}
+function introEnd(quiet){slot={mode:null};st.osOff=false;st.sel='max';st.cen='ANS';refSeg();refCen();highlight();setGhost(false);go(P(),0,VIEW.q,400);try{localStorage.setItem('sim_intro','1')}catch(e){}if(!quiet){slotRender();window.scrollTo(0,0)}}
+function lessonStart(l){var d=LES[l];slot={mode:'lesson',l:l,i:0};st.sel='max';st.cen='ANS';st.osOff=!!d.osOff;st.pin=d.pin.slice();st.pinOb=!!d.ob;refSeg();refCen();highlight();pinRows();setGhost(true);stepDone=false;slotRender();go(P(),0,VIEW[d.view],450)}
+function lessonStep(i){slot.i=i;stepDone=false;slotRender()}
+function lessonCheck(){if(slot.mode!=='lesson')return;var f=LES[slot.l].chk[slot.i],k=$('chk');if(!f||!k)return;if(f())stepDone=true;k.textContent=stepDone?S.ok:S.todo;k.classList.toggle('ok',stepDone)}
+
+// ---------- branş sorusu (kimliksiz sayaç; adres boşsa gösterilmez)
+function branch(){var c=$('brans'),done=false;try{done=localStorage.getItem('sim_brans')==='1'}catch(e){}c.innerHTML='';if(!BRANCH_URL||done){c.style.display='none';return}
+  c.style.display='block';c.appendChild(el('strong',null,S.br.q));c.appendChild(el('p','sub',S.br.opt));var row=el('div','seg');row.style.marginTop='8px';
+  Object.keys(S.br.o).forEach(function(k){row.appendChild(navBtn(S.br.o[k],null,function(){try{localStorage.setItem('sim_brans','1')}catch(e){}
+    try{fetch(BRANCH_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({b:k}),credentials:'omit',keepalive:true}).catch(function(){})}catch(e){}
+    c.innerHTML='';c.appendChild(el('p',null,S.br.thanks))}))});c.appendChild(row)}
+
+// ---------- modelin kurulması
+function b64(s,T){var bin=atob(s),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new T(u.buffer)}
+function dot(color,r){var m=new THREE.Mesh(new THREE.SphereGeometry(r,14,12),new THREE.MeshBasicMaterial({color:color,depthTest:false,transparent:true}));m.renderOrder=8;return m}
+function line2(color){var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));var l=new THREE.Line(g,new THREE.LineBasicMaterial({color:color,depthTest:false,transparent:true}));l.renderOrder=7;l.frustumCulled=false;return l}
+function build(d){
+  var ghostMat=new THREE.MeshBasicMaterial({color:0x77736b,transparent:true,opacity:0.24,depthWrite:false,side:THREE.DoubleSide});
+  d.parts.forEach(function(p){var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(b64(p.v,Float32Array),3));g.setIndex(new THREE.BufferAttribute(b64(p.f,Uint32Array),1));
+    var cut=/cut$/.test(p.id),tooth=p.id==='upper'||p.id==='lower',prox=p.id==='proxR'||p.id==='proxL';g.computeVertexNormals();
+    var mat=new THREE.MeshPhongMaterial({color:cut?CUT:tooth?TOOTH:prox?PROX:BONE,side:THREE.DoubleSide,shininess:cut?4:18,specular:0x222222,flatShading:cut});
+    var m=new THREE.Mesh(g,mat);mesh[p.id]=m;HOME[p.seg].add(m);
+    if(p.seg!=='cran'&&!cut){var gm=new THREE.Mesh(g,ghostMat);gm.renderOrder=3;gGhost.add(gm)}});
+  d.landmarks.forEach(function(Lk){Lk.v=new V3(Lk.p[0],Lk.p[1],Lk.p[2]);LM[Lk.id]=Lk;cur[Lk.id]=Lk.v.clone();rest[Lk.id]=Lk.v.clone();
+    var m=dot(0x1463d6,0.9);m.visible=false;gMark.add(m);lmMarks.push({id:Lk.id,mesh:m})});
+  cenMark=dot(0xffc400,1.5);gMark.add(cenMark);zyLine=line2(0xffc400);gMark.add(zyLine);
+  autoLine=line2(0x2b2b2b);gMark.add(autoLine);(function(){var a=LM.CoR.v,b=LM.CoL.v,e=b.clone().sub(a).multiplyScalar(0.1);setLine(autoLine,a.clone().sub(e),b.clone().add(e))})();
+  // osteotomi hattı: proksimal segmentle birlikte duran ince çizgi
+  d.osteo.forEach(function(o){var n=o.p.length,Pa=new Float32Array(n*3),N=new Float32Array(n*3),idx=[],lat=o.side==='R'?-1:1;o.p.forEach(function(p,i){Pa.set(p,i*3);N.set(o.n[i],i*3);if(o.n[i][0]*lat>0.7)idx.push(i)});
+    var curve=new THREE.CatmullRomCurve3(o.p.map(function(p){return new V3(p[0],p[1],p[2])}),true);
+    var tube=new THREE.Mesh(new THREE.TubeGeometry(curve,n*2,0.5,6,true),new THREE.MeshBasicMaterial({color:0xd23a3a}));tube.visible=false;gMand.add(tube);
+    osteo.push({side:o.side,p:Pa,nr:N,idx:idx,tube:tube})});
+  once();solve();ui();$('load').remove();size();
+  var seen=false;try{seen=localStorage.getItem('sim_intro')==='1'}catch(e){}if(!seen&&!document.body.classList.contains('rec'))introShow(0);
+  window.__sim={st:st,solve:solve,cur:cur,rest:rest,osStat:osStat,orb:orb,finish:finishAnim,redraw:function(){need=true}};
+}
+$('load').textContent=S.loading;$('tTitle').textContent=S.title;$('tNote').textContent=S.note;
+size();frame();
+fetch('model.json').then(function(r){return r.json()}).then(function(j){build(Array.isArray(j)?j[0]:j)}).catch(function(e){var l=$('load');if(l)l.textContent=S.loadErr+e.message;else throw e});
+})();
+</script>
+</body>
+</html>
