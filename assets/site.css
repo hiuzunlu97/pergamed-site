@@ -352,3 +352,8 @@ details.langs { position: relative; font-size: 0.95rem; font-variation-settings:
 .sim-card h2 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); margin-bottom: 12px; max-width: none; }
 .sim-card p { color: var(--graphite); font-size: 1.12rem; max-width: 34rem; font-variation-settings: "opsz" 20; }
 @media (max-width: 600px) { .sim-card { padding: 24px 22px 6px; } }
+/* Podcast section (Sutura page) */
+.podcast-section h2 { max-width: none; }
+.podcast-section > p { max-width: 34rem; }
+.podcast-section .cta { margin: 26px 0 18px; }
+.podcast-note { font-size: .9rem; color: var(--graphite); }
