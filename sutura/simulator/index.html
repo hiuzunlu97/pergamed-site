@@ -24,9 +24,11 @@ h1{font-size:16px;margin:0}
 body.rec #stage{height:56vh}
 @media (min-width:900px){.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}.stagebox{top:8px;align-self:start}#stage,body.rec #stage{height:74vh}}
 #stage canvas{display:block;width:100%;height:100%}
-.ov{position:absolute;display:flex;gap:5px;flex-wrap:wrap}
-.ov.tl{top:6px;left:6px}.ov.tr{top:6px;right:6px;justify-content:flex-end}
-.ov button{font-size:12px;padding:5px 9px;background:var(--glass);border-color:transparent}
+.ovbar{position:absolute;top:6px;left:6px;right:6px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:5px 10px;pointer-events:none}
+.ov{display:flex;gap:4px;flex-wrap:nowrap;pointer-events:auto}
+.ov.tr{margin-left:auto}
+.ov button{font-size:12px;padding:5px 9px;background:var(--glass);border-color:transparent;white-space:nowrap}
+@media (max-width:430px){.ov button{font-size:11.5px;padding:5px 7px}}
 #pin{position:absolute;left:6px;right:6px;bottom:6px;pointer-events:none;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
 #pin div{background:var(--glass);border-radius:6px;padding:2px 7px;font-size:12px;font-variant-numeric:tabular-nums}
 #pin b{display:inline-block;min-width:30px}
@@ -98,8 +100,8 @@ body.rec .chips,body.rec #slot,body.rec .hint,body.rec .sub,body.rec #tables,bod
 <div class="grid">
 <div class="stagebox">
   <div id="stage">
-    <div class="ov tl"><button id="bGhost"></button><button id="bPts"></button></div>
-    <div class="ov tr" id="views"></div>
+    <div class="ovbar"><div class="ov tl"><button id="bGhost"></button><button id="bPts"></button></div>
+    <div class="ov tr" id="views"></div></div>
     <div id="pin"></div><div id="tip"></div>
     <div id="load">…</div>
   </div>
@@ -148,6 +150,8 @@ body.rec .chips,body.rec #slot,body.rec .hint,body.rec .sub,body.rec #tables,bod
 var ON_SITE=/(^|\.)pergamed\.com$/.test(location.hostname);
 var BRANCH_URL=ON_SITE?'https://sayac.pergamed.com':'';
 var PLAY_URL='https://play.google.com/store/apps/details?id=com.pergamed.sutura';
+// iOS yayın günü: App Store adresi buraya yazılır. Doluyken "haber ver" bağlantısı yerine App Store bağlantısı gösterilir.
+var APPSTORE_URL='';
 
 // ---------- metinler
 var L={
@@ -162,7 +166,7 @@ tr:{title:'Ortognatik Hareket Simülatörü',note:'Yalnız eğitim amaçlıdır,
  der:{occ:'Oklüzal düzlem',mu:'Üst orta hat',ml:'Alt orta hat',oj:'İnsizörler, yatay',ob:'İnsizörler, dikey',osR:'Proksimal segment, sağ',osL:'Proksimal segment, sol'},
  w:{mid:'orta hatta',right:'sağda',left:'solda',ojp:'üst önde',ojn:'alt önde',obp:'örtüşme',obn:'açıklık',ov:'binme',gap:'açıklık',none:'temas',edge:'baş başa',R:'Sağ',L:'Sol'},
  att:'Model: BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. Kemikler kesilerek parçalara ayrılmıştır.',
- lnPlay:'Sutura, Google Play\'de',lnIos:'iPhone sürümü çıkınca haber ver',lnIosUrl:'https://pergamed.com/tr/sutura/',nav:{skip:'Atla',back:'Geri',next:'İleri',start:'Başla',close:'Kapat',done:'Bitir',all:'Dersler'},lesson:'Ders',todo:'○ Bu adımı modelde uygula',ok:'✓ Tamam',
+ lnPlay:'Sutura, Google Play\'de',lnIos:'iPhone sürümü çıkınca haber ver',lnIosUrl:'https://pergamed.com/tr/sutura/#notify',lnApp:'Sutura, App Store\'da',nav:{skip:'Atla',back:'Geri',next:'İleri',start:'Başla',close:'Kapat',done:'Bitir',all:'Dersler'},lesson:'Ders',todo:'○ Bu adımı modelde uygula',ok:'✓ Tamam',
  menuT:'Dersler',menuX:'Her ders yaklaşık bir dakika sürer. Adımları modelde kendin uygularsın.',
  br:{q:'Branşın?',opt:'İsteğe bağlı. Yalnız sayılır; kim olduğun kaydedilmez.',thanks:'Teşekkürler.',o:{plastik:'Plastik cerrahi',cene:'Ağız, diş ve çene cerrahisi',kbb:'KBB',ortodonti:'Ortodonti',diger:'Diğer'}},
  intro:[
@@ -203,7 +207,7 @@ en:{title:'Orthognathic Movement Simulator',note:'For education only. Not for us
  der:{occ:'Occlusal plane',mu:'Upper midline',ml:'Lower midline',oj:'Incisors, horizontal',ob:'Incisors, vertical',osR:'Proximal segment, right',osL:'Proximal segment, left'},
  w:{mid:'on the midline',right:'to the right',left:'to the left',ojp:'upper ahead',ojn:'lower ahead',obp:'overlap',obn:'open',ov:'overlap',gap:'gap',none:'in contact',edge:'edge to edge',R:'Right',L:'Left'},
  att:'Model: BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. The bones were cut into segments.',
- lnPlay:'Sutura on Google Play',lnIos:'Tell me when the iPhone version is out',lnIosUrl:'https://pergamed.com/sutura/',nav:{skip:'Skip',back:'Back',next:'Next',start:'Start',close:'Close',done:'Finish',all:'Lessons'},lesson:'Lesson',todo:'○ Do this step on the model',ok:'✓ Done',
+ lnPlay:'Sutura on Google Play',lnIos:'Tell me when the iPhone version is out',lnIosUrl:'https://pergamed.com/sutura/#notify',lnApp:'Sutura on the App Store',nav:{skip:'Skip',back:'Back',next:'Next',start:'Start',close:'Close',done:'Finish',all:'Lessons'},lesson:'Lesson',todo:'○ Do this step on the model',ok:'✓ Done',
  menuT:'Lessons',menuX:'Each lesson takes about a minute. You carry out the steps on the model yourself.',
  br:{q:'Your specialty?',opt:'Optional. Only counted; nothing about you is stored.',thanks:'Thank you.',o:{plastik:'Plastic surgery',cene:'Oral and maxillofacial surgery',kbb:'ENT',ortodonti:'Orthodontics',diger:'Other'}},
  intro:[
@@ -405,7 +409,7 @@ function ui(){ // dil değişince yeniden kurulur
   var db=document.querySelector('#der tbody');db.innerHTML='';
   Object.keys(S.der).forEach(function(k){var tr=el('tr');tr.appendChild(el('td',null,S.der[k]));derCells[k]=el('td');tr.appendChild(derCells[k]);db.appendChild(tr)});
   if(st.tip)tipEl.textContent=lmShort(st.tip)+' · '+lmName(st.tip);
-  var ln=$('links');ln.innerHTML='';if(ON_SITE){ln.style.display='block';[[S.lnPlay,PLAY_URL],[S.lnIos,S.lnIosUrl]].forEach(function(a){var x=el('a',null,a[0]);x.href=a[1];x.target='_blank';x.rel='noopener';ln.appendChild(x)})}
+  var ln=$('links');ln.innerHTML='';if(ON_SITE){ln.style.display='block';[[S.lnPlay,PLAY_URL],APPSTORE_URL?[S.lnApp,APPSTORE_URL]:[S.lnIos,S.lnIosUrl]].forEach(function(a){var x=el('a',null,a[0]);x.href=a[1];x.target='_blank';x.rel='noopener';ln.appendChild(x)})}
   highlight();numbers();slotRender();branch()}
 function once(){ // dile bağlı olmayan bağlantılar
   $('bReset').onclick=function(){go(P(),0,null,220)};
