@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sutura for plastic surgery residents</title>
+<meta name="description" content="The study app for plastic surgery residents — topics in Neligan order, case questions, logbook.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F1E6D3">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preload" href="/assets/fonts/fraunces.woff" as="font" type="font/woff" crossorigin>
+<script>
+(function(){var d=document.documentElement,u=navigator.userAgent||"";
+var os=/Android/i.test(u)?"android":(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))?"ios":"desktop";
+var l=/[?&]lang=tr(&|$)/.test(location.search)?"tr":"en";d.setAttribute("data-os",os);d.setAttribute("data-l",l);d.lang=l;})();
+</script>
+<style>
+@font-face{font-family:"Fraunces";src:url("/assets/fonts/fraunces.woff") format("woff");font-weight:100 900;font-display:swap}
+:root{--navy:#163F6D;--burgundy:#7A1C2C;--bordeaux:#4A0F1E;--ivory:#F1E6D3;--ivory-light:#F7F0E4;--ink:#1C1316;--graphite:#6B5F63;--rule:#DCCDBE}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ivory);color:var(--ink);font:400 1.05rem/1.55 "Fraunces","Iowan Old Style",Georgia,serif}
+main{max-width:30rem;margin:0 auto;padding:40px 20px 24px;text-align:center}
+body [lang="tr"],html[data-l="tr"] body [lang="en"]{display:none}
+html[data-l="tr"] body [lang="tr"]{display:inline}
+html[data-l="tr"] body img[lang="tr"]{display:block}
+.os{display:none}
+html:not([data-os]) .os-desktop,html[data-os="android"] .os-android,html[data-os="ios"] .os-ios,html[data-os="desktop"] .os-desktop{display:block}
+.icon{width:96px;height:96px;border-radius:22px;display:block;margin:0 auto 18px;box-shadow:0 10px 28px rgba(22,63,109,.22)}
+h1{font-size:2.5rem;line-height:1;margin:0 0 12px;color:var(--navy);font-weight:500;letter-spacing:-.01em}
+.tagline{margin:0 auto 30px;max-width:24rem;color:var(--graphite)}
+.btn{display:inline-block;border:0;border-radius:999px;background:var(--burgundy);color:var(--ivory);font:inherit;font-weight:500;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--bordeaux)}
+.play{display:block;width:100%;padding:18px 22px;font-size:1.15rem;box-shadow:0 8px 22px rgba(122,28,44,.28)}
+.lead{margin:0 0 18px}
+.qr{display:block;width:200px;height:200px;margin:0 auto 12px;border-radius:12px;box-shadow:0 0 0 1px var(--rule)}
+.qr-head{font-weight:500;color:var(--navy);margin:0 0 14px}
+.desk-sep{border:0;border-top:1px solid var(--rule);margin:30px 0 26px}
+a{color:var(--navy)}
+.nf{display:flex;gap:8px}
+.nf input{flex:1;min-width:0;font:inherit;padding:13px 16px;border:1px solid var(--rule);border-radius:999px;background:#fff;color:var(--ink)}
+.nf input:focus{outline:2px solid var(--navy);outline-offset:1px}
+.nf .btn{padding:13px 20px;white-space:nowrap}
+.nf-msg{min-height:1.2em;margin:10px 0 0;font-size:.95rem}
+.nf-msg.ok{color:var(--navy)}.nf-msg.err{color:var(--burgundy)}
+.small{font-size:.84rem;color:var(--graphite);margin:6px 0 0}
+.shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 20px 14px;margin:38px calc(50% - 50vw) 0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.shots-in{display:flex;gap:14px;margin:0 auto}
+.shots::-webkit-scrollbar{display:none}
+.shots img{flex:none;width:min(58vw,210px);height:auto;border-radius:18px;scroll-snap-align:center;box-shadow:0 8px 24px rgba(28,19,22,.16);background:#fff}
+footer{max-width:30rem;margin:0 auto;padding:10px 20px 34px;text-align:center;font-size:.8rem;color:var(--graphite)}
+footer a{color:inherit}
+.nw{white-space:nowrap}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<img class="icon" src="/assets/screens/sutura-icon.webp" width="256" height="256" alt="">
+<h1>Sutura</h1>
+<p class="tagline"><span lang="en">The study app for plastic surgery residents — topics in Neligan order, case questions, logbook.</span><span lang="tr">Plastik cerrahi asistanları için çalışma uygulaması: Neligan sırasıyla konular, vaka soruları, logbook.</span></p>
+
+<div class="os os-android">
+<a class="btn play" id="play" href="intent://details?id=com.pergamed.sutura&amp;referrer=utm_source%3Dinstagram%26utm_medium%3Dbio#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.pergamed.sutura%26referrer%3Dutm_source%253Dinstagram%2526utm_medium%253Dbio;end"><span lang="en">Get Sutura on Google Play</span><span lang="tr">Sutura&#x27;yı Google Play&#x27;den indir</span></a>
+</div>
+
+<div class="os os-ios">
+<p class="lead"><span lang="en">Sutura is on Android now. The iPhone version is coming — leave your email and we&#x27;ll tell you the day it&#x27;s out.</span><span lang="tr">Sutura şu an Android&#x27;de. iPhone sürümü yolda; <span class="nw">e-postanı</span> bırak, çıktığı gün haber verelim.</span></p>
+<form class="nf" action="https://app.kit.com/forms/10295018/subscriptions" method="post">
+<label class="vh" for="nf-email-i">Email address</label>
+<input id="nf-email-i" type="email" name="email_address" autocomplete="email" required>
+<button type="submit" class="btn"><span lang="en">Notify me</span><span lang="tr">Haber ver</span></button>
+</form>
+<p class="nf-msg" role="status" aria-live="polite"></p>
+<p class="small"><span lang="en">One email on launch day. Nothing else.</span><span lang="tr">Yayın günü tek bir <span class="nw">e-posta</span>. Başka hiçbir şey.</span> <a href="/privacy/" data-tr="/tr/gizlilik/"><span lang="en">Privacy policy</span><span lang="tr">Gizlilik politikası</span></a></p>
+</div>
+
+<div class="os os-desktop">
+<p class="qr-head"><span lang="en">Scan with your Android phone</span><span lang="tr">Android telefonunun kamerasıyla okut</span></p>
+<svg viewBox="0 0 245 245" class="qr"><title>Google Play</title><g transform="scale(5)"><path fill="#fff" d="M0 0h49v49h-49z"/><path class="qrline" stroke="#163f6d" d="M2 2.5h7m3 0h2m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m2 0h6m2 0h1m1 0h7m-45 1h1m5 0h1m2 0h3m2 0h2m1 0h1m2 0h1m2 0h4m1 0h1m2 0h1m3 0h1m2 0h1m5 0h1m-45 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m5 0h2m2 0h1m4 0h3m1 0h2m1 0h1m2 0h1m1 0h3m1 0h1m-45 1h1m1 0h3m1 0h1m1 0h1m2 0h2m2 0h1m1 0h2m1 0h4m1 0h2m3 0h2m3 0h2m1 0h1m1 0h3m1 0h1m-45 1h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h1m1 0h2m1 0h7m1 0h2m1 0h2m2 0h3m1 0h1m1 0h3m1 0h1m-45 1h1m5 0h1m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m3 0h1m3 0h2m1 0h1m6 0h1m5 0h1m-45 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-37 1h1m2 0h1m2 0h1m2 0h2m1 0h1m3 0h10m1 0h2m-37 1h1m1 0h5m3 0h1m7 0h7m1 0h2m1 0h3m1 0h1m1 0h1m2 0h5m-43 1h4m1 0h1m2 0h2m1 0h2m2 0h4m5 0h2m3 0h3m3 0h2m3 0h1m1 0h3m-45 1h1m1 0h5m4 0h1m3 0h1m1 0h2m5 0h1m1 0h1m2 0h1m1 0h9m2 0h2m-43 1h1m2 0h1m2 0h1m1 0h2m1 0h4m1 0h5m1 0h1m4 0h3m1 0h6m1 0h4m-42 1h6m1 0h1m2 0h2m2 0h2m1 0h1m1 0h1m1 0h2m3 0h1m2 0h2m7 0h1m1 0h1m2 0h1m-44 1h1m1 0h1m3 0h2m1 0h1m2 0h2m1 0h1m2 0h3m3 0h1m3 0h3m3 0h3m3 0h2m1 0h1m-44 1h1m1 0h4m3 0h7m1 0h1m1 0h2m2 0h1m1 0h1m5 0h5m1 0h1m1 0h4m-43 1h1m1 0h2m4 0h2m1 0h1m4 0h1m1 0h1m1 0h1m1 0h3m1 0h3m2 0h2m2 0h1m3 0h4m-44 1h2m2 0h16m1 0h1m1 0h3m3 0h1m1 0h1m1 0h3m2 0h1m2 0h1m-38 1h1m3 0h1m1 0h1m1 0h1m4 0h1m2 0h2m3 0h1m2 0h3m1 0h1m2 0h3m1 0h6m-43 1h2m2 0h3m2 0h3m1 0h2m1 0h1m1 0h1m1 0h6m3 0h2m1 0h2m2 0h1m2 0h1m1 0h1m-44 1h2m1 0h1m1 0h1m4 0h5m2 0h1m5 0h1m1 0h1m1 0h3m2 0h1m2 0h1m1 0h1m1 0h4m-43 1h1m2 0h6m4 0h2m1 0h3m1 0h5m2 0h1m1 0h3m1 0h1m1 0h7m1 0h1m-40 1h1m3 0h1m1 0h8m2 0h1m3 0h2m3 0h3m3 0h2m3 0h5m-41 1h1m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m2 0h6m1 0h1m1 0h1m1 0h2m-44 1h1m2 0h2m3 0h1m1 0h1m1 0h4m4 0h1m3 0h1m2 0h6m1 0h1m1 0h1m3 0h4m-44 1h1m2 0h7m6 0h2m1 0h8m3 0h1m2 0h1m2 0h6m-41 1h4m4 0h1m3 0h1m4 0h3m1 0h4m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m4 0h1m1 0h1m-45 1h1m2 0h2m1 0h2m3 0h4m1 0h3m1 0h1m1 0h1m3 0h1m1 0h1m4 0h2m1 0h1m3 0h1m1 0h2m-44 1h2m2 0h1m3 0h1m2 0h3m2 0h1m2 0h2m3 0h2m1 0h2m3 0h1m1 0h2m1 0h2m1 0h3m-37 1h1m5 0h1m2 0h1m1 0h4m2 0h3m1 0h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h2m1 0h1m-43 1h1m1 0h2m3 0h1m2 0h1m2 0h2m2 0h1m2 0h3m1 0h1m3 0h4m2 0h1m2 0h1m3 0h1m1 0h1m-45 1h1m3 0h3m1 0h1m1 0h2m2 0h1m3 0h1m1 0h2m3 0h2m1 0h2m1 0h2m1 0h1m1 0h1m2 0h1m3 0h1m-43 1h1m2 0h2m5 0h1m1 0h2m1 0h3m3 0h3m3 0h2m2 0h2m1 0h1m2 0h2m1 0h2m-39 1h5m1 0h3m1 0h1m3 0h1m4 0h2m1 0h1m2 0h1m3 0h2m1 0h2m1 0h2m2 0h1m-42 1h1m1 0h1m2 0h1m4 0h1m3 0h1m2 0h3m3 0h1m2 0h4m5 0h1m4 0h3m-41 1h1m1 0h2m1 0h4m3 0h1m5 0h1m3 0h1m1 0h1m3 0h3m1 0h2m5 0h1m-43 1h4m3 0h1m1 0h1m3 0h4m2 0h5m2 0h2m1 0h1m1 0h1m1 0h6m1 0h3m-44 1h1m2 0h2m1 0h2m3 0h7m2 0h5m1 0h1m2 0h1m1 0h1m4 0h5m2 0h1m-36 1h6m2 0h1m3 0h1m3 0h2m2 0h5m2 0h2m3 0h3m1 0h1m-45 1h7m2 0h1m2 0h1m2 0h2m2 0h2m1 0h1m1 0h1m1 0h1m1 0h1m2 0h2m2 0h2m1 0h1m1 0h1m1 0h2m-44 1h1m5 0h1m1 0h4m1 0h1m2 0h2m1 0h2m3 0h6m1 0h3m1 0h2m3 0h5m-45 1h1m1 0h3m1 0h1m1 0h1m3 0h2m1 0h2m1 0h1m1 0h7m2 0h3m3 0h7m1 0h2m-45 1h1m1 0h3m1 0h1m1 0h3m1 0h6m1 0h1m2 0h2m1 0h1m2 0h4m3 0h1m1 0h1m1 0h2m1 0h3m-45 1h1m1 0h3m1 0h1m1 0h3m4 0h1m2 0h2m1 0h1m2 0h1m1 0h1m2 0h3m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m-44 1h1m5 0h1m3 0h1m3 0h2m1 0h2m1 0h1m6 0h7m3 0h1m4 0h1m-43 1h7m1 0h1m3 0h5m2 0h1m1 0h1m1 0h2m1 0h1m2 0h2m3 0h1m1 0h1m1 0h2m3 0h1"/></g></svg>
+<a class="small" id="play-web" href="https://play.google.com/store/apps/details?id=com.pergamed.sutura&amp;referrer=utm_source%3Dinstagram%26utm_medium%3Dbio"><span lang="en">Or open Google Play in this browser</span><span lang="tr">Ya da Google Play&#x27;i bu tarayıcıda aç</span></a>
+<hr class="desk-sep">
+<p class="lead"><span lang="en">Sutura is on Android now. The iPhone version is coming — leave your email and we&#x27;ll tell you the day it&#x27;s out.</span><span lang="tr">Sutura şu an Android&#x27;de. iPhone sürümü yolda; <span class="nw">e-postanı</span> bırak, çıktığı gün haber verelim.</span></p>
+<form class="nf" action="https://app.kit.com/forms/10295018/subscriptions" method="post">
+<label class="vh" for="nf-email-d">Email address</label>
+<input id="nf-email-d" type="email" name="email_address" autocomplete="email" required>
+<button type="submit" class="btn"><span lang="en">Notify me</span><span lang="tr">Haber ver</span></button>
+</form>
+<p class="nf-msg" role="status" aria-live="polite"></p>
+<p class="small"><span lang="en">One email on launch day. Nothing else.</span><span lang="tr">Yayın günü tek bir <span class="nw">e-posta</span>. Başka hiçbir şey.</span> <a href="/privacy/" data-tr="/tr/gizlilik/"><span lang="en">Privacy policy</span><span lang="tr">Gizlilik politikası</span></a></p>
+</div>
+
+<div class="shots" role="group" aria-label="App screens"><div class="shots-in"><img lang="en" src="/assets/screens/en-01-home.webp" width="560" height="1217" loading="lazy" decoding="async" alt="Sutura home screen: today&#x27;s topic, quiz progress and quick tools."><img lang="tr" src="/assets/screens/tr-01-home.webp" width="560" height="1217" loading="lazy" decoding="async" alt="Sutura ana sayfası: günün konusu, quiz ilerlemesi ve hızlı araçlar."><img lang="en" src="/assets/screens/en-02-quiz-answered.webp" width="560" height="1217" loading="lazy" decoding="async" alt="An answered case question with the correct choice, a short explanation and numbered sources."><img lang="tr" src="/assets/screens/tr-02-quiz-answered.webp" width="560" height="1217" loading="lazy" decoding="async" alt="Cevaplanmış bir vaka sorusu: doğru şık, kısa açıklama ve numaralı kaynaklar."><img lang="en" src="/assets/screens/en-03-topic-figure.webp" width="560" height="1217" loading="lazy" decoding="async" alt="A topic page with a classification diagram and radiographic measurement figures."><img lang="tr" src="/assets/screens/tr-03-topic-figure.webp" width="560" height="1217" loading="lazy" decoding="async" alt="Sınıflama şeması ve radyografik ölçüm şekilleri bulunan bir konu sayfası."></div></div>
+</main>
+<footer><p>© 2026 Pergamed Yazılım Sanayi ve Ticaret Ltd. Şti. · <a href="/legal/" data-tr="/tr/yasal/"><span lang="en">Legal</span><span lang="tr">Yasal bilgiler</span></a> · <a href="/privacy/" data-tr="/tr/gizlilik/"><span lang="en">Privacy</span><span lang="tr">Gizlilik</span></a> · <a href="/sutura/" data-tr="/tr/sutura/"><span lang="en">More about Sutura</span><span lang="tr">Sutura hakkında daha fazlası</span></a></p></footer>
+<script>
+(function(){var d=document.documentElement,l=d.getAttribute("data-l")||"en",os=d.getAttribute("data-os")||"desktop",i=l==="tr"?1:0,
+T={"title":['Sutura for plastic surgery residents','Sutura: plastik cerrahi asistanları için'],"field":['Email address','E-posta adresin'],"ok":['Thanks. We will email you on launch day.','Teşekkürler. Yayın günü sana e-posta göndereceğiz.'],"err":['That did not go through. Please try again.','Gönderilemedi. Lütfen tekrar dene.']},ig=/Instagram/.test(navigator.userAgent||"")?1:0;
+document.title=T.title[i];
+if(i)[].forEach.call(document.querySelectorAll("[data-tr]"),function(a){a.href=a.getAttribute("data-tr");});
+function say(o){try{if(navigator.sendBeacon)navigator.sendBeacon("https://sayim.pergamed.com",new Blob([JSON.stringify({o:o,ig:ig})],{type:"text/plain"}));}catch(e){}}
+say("acilis-"+os);
+var p=document.getElementById("play");if(p)p.addEventListener("click",function(){say("play-android");});
+var w=document.getElementById("play-web");if(w)w.addEventListener("click",function(){say("play-masaustu");});
+[].forEach.call(document.querySelectorAll("form.nf"),function(f){
+var inp=f.querySelector("input"),b=f.querySelector("button"),m=f.parentNode.querySelector(".nf-msg");
+inp.placeholder=T.field[i];f.querySelector("label").textContent=T.field[i];
+if(!window.fetch)return;
+f.addEventListener("submit",function(e){e.preventDefault();b.disabled=true;
+fetch(f.action,{method:"POST",body:new FormData(f),headers:{"Accept":"application/json"}})
+.then(function(r){if(!r.ok)throw 0;return r.json();})
+.then(function(j){if(!j||j.status!=="success")throw 0;f.hidden=true;m.textContent=T.ok[i];m.className="nf-msg ok";say("haber-ver-"+os);})
+.catch(function(){b.disabled=false;m.textContent=T.err[i];m.className="nf-msg err";});});});
+})();
+</script>
+</body></html>
