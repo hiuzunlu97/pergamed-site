@@ -87,7 +87,7 @@ footer { font-size:.85rem; color:var(--graphite); padding-bottom:2.5rem; }
       <label style="display:flex;gap:.4rem;align-items:center;margin:0"><input type="checkbox" id="paper"> My text is a full paper</label>
     </div>
     <div id="turnstile" class="cf-turnstile" data-sitekey="0x4AAAAAAG4oOk8Yv1wXPW2J" style="margin-top:.8rem"></div>
-    <p class="notice">The check runs in your browser; nothing is sent. When you ask for a rewrite, the text is sent once for processing and is not stored by us. Do not paste patient names, record numbers, dates of birth or anything else that identifies a patient.</p>
+    <p class="notice">The check and the comparison run in your browser; nothing is sent. When you ask for a rewrite, the title and text are sent once to a third-party language model provider (Anthropic; if unavailable, Cloudflare) to produce it, and are not stored by us. See <a href="/privacy/">Privacy</a>. Do not paste patient names, record numbers, dates of birth or anything else that identifies a patient.</p>
   </section>
 
   <section class="panel hidden" id="checksPanel">
@@ -285,6 +285,8 @@ async function rewrite() {
 function init() {
   const sel = $("congress");
   Object.values(DATA.congresses).forEach(c => { const o = document.createElement("option"); o.value = c.id; o.textContent = c.short; sel.appendChild(o); });
+  const want = new URLSearchParams(location.search).get("congress");
+  if (want && DATA.congresses[want]) sel.value = want;
   const status = () => { const c = DATA.congresses[sel.value]; $("status").textContent = c.status_line; };
   sel.onchange = () => { status(); if (!$("checksPanel").classList.contains("hidden")) runChecks(); }; status();
   $("type").onchange = sel.onchange;
