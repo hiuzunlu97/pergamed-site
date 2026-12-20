@@ -46,6 +46,16 @@ th, td { text-align:left; padding:.45rem .5rem; border-top:1px solid var(--ivory
 th { font-weight:600; color:var(--graphite); font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; }
 .out { white-space:pre-wrap; background:var(--ivory-light); border:1px solid var(--rule); border-radius:8px; padding:1rem; }
 .hidden { display:none; }
+.score { display:flex; align-items:baseline; gap:.6rem; margin:.2rem 0 .5rem; }
+.score b { font-size:2rem; color:var(--ok); font-weight:600; }
+.prov { font-size:.9rem; color:var(--warn); border:1px solid var(--warn); border-radius:6px; padding:.05rem .45rem; }
+.disclaim { margin:0 0 .6rem; font-size:1.02rem; color:var(--ink); font-weight:600; }
+.track { height:14px; background:var(--ivory-deep); border-radius:7px; overflow:hidden; }
+.fill { height:100%; width:0; background:var(--ok); border-radius:7px; transition: width .6s ease; }
+details.parts { margin-top:.8rem; font-size:.92rem; }
+details.parts summary { cursor:pointer; color:var(--burgundy); }
+.part { display:grid; grid-template-columns: 1fr 4.5rem; gap:.5rem; padding:.35rem 0; border-top:1px solid var(--ivory-deep); }
+.part span:last-child { text-align:right; font-variant-numeric: tabular-nums; }
 footer { font-size:.85rem; color:var(--graphite); padding-bottom:2.5rem; }
 </style>
 </head>
@@ -87,7 +97,16 @@ footer { font-size:.85rem; color:var(--graphite); padding-bottom:2.5rem; }
       <label style="display:flex;gap:.4rem;align-items:center;margin:0"><input type="checkbox" id="paper"> My text is a full paper</label>
     </div>
     <div id="turnstile" class="cf-turnstile" data-sitekey="0x4AAAAAAG4oOk8Yv1wXPW2J" style="margin-top:.8rem"></div>
-    <p class="notice">The check and the comparison run in your browser; nothing is sent. When you ask for a rewrite, the title and text are sent once to a third-party language model provider (Anthropic; if unavailable, Cloudflare) to produce it, and are not stored by us. See <a href="/privacy/">Privacy</a>. Do not paste patient names, record numbers, dates of birth or anything else that identifies a patient.</p>
+    <p class="notice">The check and the comparison run in your browser; nothing is sent. When you ask for a rewrite, the title and text are sent once to a third-party language model provider to produce it, and are not stored by us. See the <a href="/privacy/#abstract-machine">privacy policy</a> for details. Do not paste patient names, record numbers, dates of birth or anything else that identifies a patient.</p>
+  </section>
+
+  <section class="panel hidden" id="scorePanel">
+    <h2>Submission readiness</h2>
+    <div class="score"><b id="scoreNum">0</b><span>/ 100</span><span id="scoreProv" class="prov hidden">based on provisional rules</span></div>
+    <p class="disclaim">It is not a probability of acceptance.</p>
+    <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="scoreBar"><div class="fill" id="scoreFill"></div></div>
+    <p style="margin:.6rem 0 0">The score shows how well this abstract meets the congress's published rules and matches the profile of abstracts it accepted.</p>
+    <details class="parts"><summary>How the score is made</summary><div id="scoreParts"></div></details>
   </section>
 
   <section class="panel hidden" id="checksPanel">
@@ -230,7 +249,53 @@ function runChecks() {
 
   $("checks").innerHTML = out.join("");
   $("checksPanel").classList.remove("hidden");
+  showScore(c, type, f, title, text);
   compare(c, f);
+}
+
+function inRange(v, q) { return q && v >= q.p25 && v <= q.p75; }
+function readiness(c, type, f, title, text) {
+  const k = c.check || {}, s = (DATA.stats[c.id] || {}).summary, parts = [];
+  const add = (label, max, got, note) => parts.push({ label, max, got: got === null ? null : Math.round(got), note });
+  // published rules (60)
+  if (k.chars_max) {
+    const okC = f.chars >= (k.chars_min || 0) && f.chars <= k.chars_max;
+    add("Length within the limit", 25, okC ? 25 : 0, `${f.chars} characters, allowed ${k.chars_min}–${k.chars_max}`);
+  } else if (k.words_max || k.words_max_provisional) {
+    const lim = k.words_max || k.words_max_provisional;
+    add("Length within the limit", 25, f.words <= lim ? 25 : 0, `${f.words} words, limit ${lim}`);
+  } else add("Length within the limit", 25, null, "limit not published");
+  const IMRC = ["introduction","methods","results","conclusion"];
+  const req = c.id === "euraps" ? IMRC : c.id === "isaps" ? (type === "case" ? ["introduction","conclusion"] : IMRC) : null;
+  if (req) { const have = req.filter(h => f.heads.includes(h)).length; add("Required headings", 20, 20 * have / req.length, `${have} of ${req.length}`); }
+  else add("Required headings", 20, null, "not published");
+  if (k.names_forbidden_in) add("No author or institution names", 15, (INST.test(title) || INST.test(text)) ? 0 : 15, (INST.test(title) || INST.test(text)) ? "institution word found" : "none found");
+  else add("No author or institution names", 15, null, "rule not published");
+  // profile of accepted abstracts (40)
+  if (s) {
+    add("Length like accepted abstracts", 10, inRange(f.words, s.words) ? 10 : 0, `${f.words} words; accepted ${s.words.p25}–${s.words.p75}`);
+    const pat = ((s.top_heading_patterns || [])[0] || {}).pattern || "";
+    const mine = f.heads.filter(h => ["introduction","methods","results","conclusion","case","discussion"].includes(h)).join(" / ");
+    add("Heading order like accepted abstracts", 10, pat && mine === pat ? 10 : 0, pat ? `most common: ${pat}` : "");
+    add("Amount of numbers", 5, inRange(f.numbersPer100, s.numbers_per100w) ? 5 : 0, `${f.numbersPer100} per 100 words; accepted ${s.numbers_per100w.p25}–${s.numbers_per100w.p75}`);
+    add("States the number of patients or cases", 5, f.statesN ? 5 : 0, `${s.pct_states_sample_size}% of accepted abstracts do`);
+    add("Conclusion length", 5, inRange(f.conclWords, s.conclusion_words) ? 5 : 0, `${f.conclWords} words; accepted ${s.conclusion_words.p25}–${s.conclusion_words.p75}`);
+    add("Conclusion sentences", 5, inRange(f.conclSent, s.conclusion_sentences) ? 5 : 0, `${f.conclSent}; accepted ${s.conclusion_sentences.p25}–${s.conclusion_sentences.p75}`);
+  }
+  const counted = parts.filter(p => p.got !== null);
+  const max = counted.reduce((a, p) => a + p.max, 0), got = counted.reduce((a, p) => a + p.got, 0);
+  return { total: max ? Math.round(100 * got / max) : 0, parts };
+}
+function showScore(c, type, f, title, text) {
+  const r = readiness(c, type, f, title, text);
+  $("scoreNum").textContent = r.total;
+  $("scoreProv").classList.toggle("hidden", !c.rules.some(x => x.status === "provisional"));
+  $("scoreBar").setAttribute("aria-valuenow", r.total);
+  $("scoreFill").style.width = "0";
+  requestAnimationFrame(() => { $("scoreFill").style.width = r.total + "%"; });
+  $("scoreParts").innerHTML = r.parts.map(p => `<div class="part"><span>${esc(p.label)}<br><span class="src">${esc(p.note || "")}</span></span><span>${p.got === null ? "not scored" : p.got + " / " + p.max}</span></div>`).join("")
+    + `<p class="src">Rules not published by the congress are left out and the score is scaled to 100.</p>`;
+  $("scorePanel").classList.remove("hidden");
 }
 
 function compare(c, f) {
