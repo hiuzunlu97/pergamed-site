@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plastic Surgery Abstract Machine · Sutura</title>
+<meta name="description" content="Formats a plastic surgery abstract for ASPS, ISAPS, EURAPS or TPRECD and compares it with accepted abstracts and the congress's published rules.">
+<link rel="icon" href="/assets/favicon.svg">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<style>
+@font-face { font-family: "Fraunces"; src: url("/assets/fonts/fraunces.woff") format("woff"); font-weight: 100 900; font-display: swap; }
+:root { --bordeaux:#4A0F1E; --burgundy:#7A1C2C; --ember:#C2561C; --ember-deep:#A3450F; --graphite:#6B5F63; --ink:#1C1316;
+  --ivory:#F1E6D3; --ivory-light:#F7F0E4; --ivory-deep:#E9DCC6; --rule:#DCCDBE; --ok:#3F6B3A; --warn:#A3450F; --bad:#7A1C2C; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--ivory-light); color:var(--ink); font-family: Fraunces, Georgia, serif; font-size:1.02rem; line-height:1.6; }
+a { color: var(--burgundy); }
+header, main, footer { max-width: 62rem; margin: 0 auto; padding: 0 1.25rem; }
+header { padding-top: 2rem; }
+.brand { font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; color:var(--graphite); }
+.brand a { color:inherit; text-decoration:none; }
+h1 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); line-height:1.15; margin:.3rem 0 .4rem; color:var(--bordeaux); font-weight:600; }
+.lede { max-width: 44rem; color:var(--graphite); margin:0 0 1.5rem; }
+.panel { background:#fff; border:1px solid var(--rule); border-radius:10px; padding:1.25rem; margin-bottom:1.25rem; }
+.grid { display:grid; grid-template-columns: 1fr 1fr; gap: .9rem 1.2rem; }
+@media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+label { display:block; font-size:.85rem; color:var(--graphite); margin-bottom:.25rem; }
+select, input[type=text], textarea { width:100%; font: inherit; font-size:.98rem; padding:.6rem .7rem; border:1px solid var(--rule); border-radius:8px; background:var(--ivory-light); color:var(--ink); }
+textarea { min-height: 16rem; resize: vertical; line-height:1.5; }
+.row { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin-top: .9rem; }
+button { font: inherit; padding:.6rem 1.1rem; border-radius:8px; border:1px solid var(--burgundy); background:var(--burgundy); color:#fff; cursor:pointer; }
+button.secondary { background:transparent; color:var(--burgundy); }
+button:disabled { opacity:.5; cursor:default; }
+.counter { font-size:.9rem; color:var(--graphite); }
+.notice { font-size:.88rem; color:var(--graphite); border-left:3px solid var(--rule); padding-left:.7rem; margin-top:.8rem; }
+.alert { border-left:3px solid var(--bad); background:#fbf1f1; padding:.6rem .8rem; border-radius:6px; margin:.6rem 0; font-size:.93rem; }
+h2 { font-size:1.25rem; color:var(--bordeaux); margin:0 0 .7rem; font-weight:600; }
+h3 { font-size:1rem; margin:1rem 0 .4rem; }
+ul.checks { list-style:none; padding:0; margin:0; }
+ul.checks li { padding:.55rem 0; border-top:1px solid var(--ivory-deep); display:grid; grid-template-columns: 1.6rem 1fr; gap:.4rem; }
+ul.checks li:first-child { border-top:0; }
+.mark { font-weight:700; }
+.mark.ok { color:var(--ok); } .mark.fix { color:var(--bad); } .mark.info { color:var(--graphite); } .mark.warn { color:var(--warn); }
+.src { font-size:.8rem; color:var(--graphite); }
+table { border-collapse:collapse; width:100%; font-size:.93rem; }
+th, td { text-align:left; padding:.45rem .5rem; border-top:1px solid var(--ivory-deep); vertical-align:top; }
+th { font-weight:600; color:var(--graphite); font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; }
+.out { white-space:pre-wrap; background:var(--ivory-light); border:1px solid var(--rule); border-radius:8px; padding:1rem; }
+.hidden { display:none; }
+footer { font-size:.85rem; color:var(--graphite); padding-bottom:2.5rem; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><a href="/sutura/">Sutura</a> · Tools</div>
+  <h1>Plastic Surgery Abstract Machine</h1>
+  <p class="lede">Paste your abstract, choose the congress. It is checked against the congress's published rules and compared with abstracts that congress has accepted and published. You can then have it rewritten in the congress format.</p>
+</header>
+<main>
+  <section class="panel">
+    <div class="grid">
+      <div>
+        <label for="congress">Congress</label>
+        <select id="congress"></select>
+        <div id="status" class="src" style="margin-top:.35rem"></div>
+      </div>
+      <div>
+        <label for="type">Submission type</label>
+        <select id="type">
+          <option value="general">Original study / technique</option>
+          <option value="case">Case report</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:.9rem">
+      <label for="title">Title</label>
+      <input type="text" id="title" autocomplete="off">
+    </div>
+    <div style="margin-top:.9rem">
+      <label for="text">Abstract text (without title, authors or affiliations)</label>
+      <textarea id="text" spellcheck="true"></textarea>
+      <div class="counter" id="counter">0 words · 0 characters</div>
+    </div>
+    <div id="phi" class="alert hidden"></div>
+    <div class="row">
+      <button id="check">Check</button>
+      <button id="format" class="secondary">Rewrite in congress format</button>
+      <label style="display:flex;gap:.4rem;align-items:center;margin:0"><input type="checkbox" id="paper"> My text is a full paper</label>
+    </div>
+    <div id="turnstile" class="cf-turnstile" data-sitekey="0x4AAAAAAG4oOk8Yv1wXPW2J" style="margin-top:.8rem"></div>
+    <p class="notice">The check runs in your browser; nothing is sent. When you ask for a rewrite, the text is sent once for processing and is not stored by us. Do not paste patient names, record numbers, dates of birth or anything else that identifies a patient.</p>
+  </section>
+
+  <section class="panel hidden" id="checksPanel">
+    <h2>Against the congress rules</h2>
+    <ul class="checks" id="checks"></ul>
+  </section>
+
+  <section class="panel hidden" id="comparePanel">
+    <h2>Compared with accepted abstracts</h2>
+    <p class="src" id="compareSource"></p>
+    <table><thead><tr><th>Feature</th><th>Your abstract</th><th>Accepted abstracts (middle half)</th></tr></thead><tbody id="compare"></tbody></table>
+  </section>
+
+  <section class="panel hidden" id="formatPanel">
+    <h2>Rewritten for <span id="fmtCongress"></span></h2>
+    <div id="fmtQuestions"></div>
+    <div class="out" id="fmtOut"></div>
+    <div class="row"><button class="secondary" id="copy">Copy</button><button class="secondary" id="recheck">Check the rewritten text</button></div>
+    <p class="notice">Read every sentence before you submit. Numbers that were not in your text are never added; if something is missing, you are asked for it above.</p>
+  </section>
+</main>
+<footer>
+  <p>Rules are taken only from each congress's official pages; every rule shows its source and the date it was read. Accepted abstracts are used only as measurements (length, structure, how results are reported); their text is not stored or shown here.</p>
+  <p><a href="/sutura/">Sutura</a> · <a href="/privacy/">Privacy</a></p>
+</footer>
+
+<script>
+const DATA = {"built": "2026-12-20", "congresses": {"asps": {"id": "asps", "short": "ASPS · Plastic Surgery The Meeting 2027", "status_line": "Deadline: 2027-02-25", "check": {"max_as_presenter_main": 3, "max_as_presenter_resident": 1, "words_max_provisional": 500}, "rules": [{"id": "deadline", "label": "Deadline", "value": "Main call (Oral Presentation, Poster): 25 Feb 2027; Resident Only: opens 4 Mar, closes 14 Apr 2027 11:59 pm ET", "source": "https://ww6.aievolution.com/asps/index.cfm?do=cnt.page&pg=1013", "read": "2026-12-19", "status": "found"}, {"id": "one_call", "label": "One call only", "value": "Each abstract may be submitted to only one call", "source": "https://ww6.aievolution.com/asps/index.cfm?do=cnt.page&pg=1013", "read": "2026-12-19", "status": "found"}, {"id": "types", "label": "Types", "value": "Oral Presentation, Poster (general call); Resident Only Program; Global Partner types by invitation only", "source": "https://ww6.aievolution.com/asps/index.cfm?do=cnt.page&pg=1013", "read": "2026-12-19", "status": "found"}, {"id": "authorship", "label": "Authorship", "value": "ICMJE-style: substantial contribution, drafting/revising, final approval, accountability", "source": "submission system, Abstract Authorship step (shown to logged-in submitter)", "read": "2026-12-19", "status": "found"}, {"id": "presenter_limit", "label": "Presenter limit", "value": "Main call: max 3 abstracts as presenting author; Resident Only: max 1", "source": "submission system, Abstract Authorship step", "read": "2026-12-19", "status": "found"}, {"id": "poster", "label": "Poster", "value": "Poster places limited; submitting a poster gives no advantage to an oral submission", "source": "submission system, Abstract Authorship step", "read": "2026-12-19", "status": "found"}, {"id": "resident_eligibility", "label": "Resident Only eligibility", "value": "Presenter must be a resident on submission and presentation dates; students, fellows, non-residents only as co-authors", "source": "submission system, Abstract Authorship step", "read": "2026-12-19", "status": "found"}, {"id": "registration", "label": "Registration", "value": "Presenting authors of accepted abstracts must register", "source": "submission system, Abstract Authorship step", "read": "2026-12-19", "status": "found"}, {"id": "length", "label": "Length", "value": "500 words (limit of the previous call; not yet published for 2027)", "source": "previous call, reported by the project owner; 2027 text step not yet visible", "read": "2026-12-19", "status": "provisional", "note": "Show to users as: last year's limit, not yet confirmed for 2027. Replace when the 2027 text step opens."}, {"id": "structure", "label": "Structure", "value": "Not found yet", "source": "submission system", "read": "2026-12-19", "status": "not_found"}, {"id": "figures_refs", "label": "Figures, tables, references", "value": "Not found yet", "source": "submission system", "read": "2026-12-19", "status": "not_found"}, {"id": "prior", "label": "Prior presentation/publication", "value": "Not found yet", "source": "submission system", "read": "2026-12-19", "status": "not_found"}, {"id": "review", "label": "Review criteria", "value": "Not found yet", "source": "submission system", "read": "2026-12-19", "status": "not_found"}]}, "isaps": {"id": "isaps", "short": "ISAPS Olympiad World Congress 2027 · London", "status_line": "Deadline: 2027-02-26", "check": {"chars_min": 1500, "chars_max": 3000, "words_min_soft": 250, "words_max_approx": 500, "references_count": true, "sections": {"general": ["Introduction", "Methods", "Results", "Conclusions"], "case_report": ["Patient background", "Procedure", "Outcomes", "Discussion"]}, "names_forbidden_in": ["title", "body"], "max_per_author": 2, "language": "en"}, "rules": [{"id": "deadline", "label": "Submission deadline", "value": "26 Feb 2027, 11:59 PM EST", "source": "https://www.isaps.org/media/wnob4t05/isaps-2027-london_call-for-abstracts-submission-instructions_v1.pdf", "read": "2026-12-19", "status": "found"}, {"id": "eligibility", "label": "Who may submit", "value": "Board-certified aesthetic plastic surgeons or residents in a certified plastic surgery program only", "source": "https://www.isaps.org/media/wnob4t05/isaps-2027-london_call-for-abstracts-submission-instructions_v1.pdf", "read": "2026-12-19", "status": "found"}, {"id": "language", "label": "Language", "value": "English", "source": "https://www.isaps.org/media/wnob4t05/isaps-2027-london_call-for-abstracts-submission-instructions_v1.pdf", "read": "2026-12-19", "status": "found"}, {"id": "length", "label": "Length", "value": "1,500–3,000 characters (about 250–500 words); under 250 words may not be reviewed as a full abstract", "source": "https://www.isaps.org/media/wnob4t05/isaps-2027-london_call-for-abstracts-submission-instructions_v1.pdf", "read": "2026-12-19", "status": "found"}, {"id": "counting", "label": "What counts", "value": "References count; title, author names and affiliations do not", "source": "https://www.isaps.org/media/wnob4t05/isaps-2027-london_call-for-abstracts-submission-instructions_v1.pdf", "read": "2026-12-19", "status": "found"}, {"id": "structure", "label": "Structure", "value": "Introduction, methods, results, conclusions", "source": "https://www.isaps.org/media/wnob4t05/isaps-2027-london_call-for-abstracts-submission-instructions_v1.pdf", "read": "2026-12-19", "status": "found"}, {"id": "types", "label": "Submission types", "value": "General submission (objective, methodology, key results, conclusion on significance); Case report (patient background, procedure, outcomes, what makes it noteworthy, brief discussion)", "source": "https://www.isaps.org/media/wnob4t05/isaps-2027-london_call-for-abstracts-submission-instructions_v1.pdf", "read": "2026-12-19", "status": "found"}, {"id": "blinding", "label": "Blinding", "value": "No author, co-author or institution names in title or body", "source": "https://www.isaps.org/media/wnob4t05/isaps-2027-london_call-for-abstracts-submission-instructions_v1.pdf", "read": "2026-12-19", "status": "found"}, {"id": "max", "label": "Number", "value": "Up to 2 papers per author", "source": "https://www.isaps.org/media/wnob4t05/isaps-2027-london_call-for-abstracts-submission-instructions_v1.pdf", "read": "2026-12-19", "status": "found"}, {"id": "prior", "label": "Prior presentation/publication", "value": "Not permitted at time of submission; if published after acceptance, disclose at the start of the talk", "source": "https://www.isaps.org/media/wnob4t05/isaps-2027-london_call-for-abstracts-submission-instructions_v1.pdf", "read": "2026-12-19", "status": "found"}, {"id": "images", "label": "Images", "value": "Patient consent required; block or remove identifying features", "source": "https://www.isaps.org/media/wnob4t05/isaps-2027-london_call-for-abstracts-submission-instructions_v1.pdf", "read": "2026-12-19", "status": "found"}, {"id": "registration", "label": "Presenter registration", "value": "Presenting author registered by 1 Mar 2027, 11:59 PM EST, or the abstract is not considered", "source": "https://www.isaps.org/media/wnob4t05/isaps-2027-london_call-for-abstracts-submission-instructions_v1.pdf", "read": "2026-12-19", "status": "found"}, {"id": "formats", "label": "Presentation formats", "value": "Hot Topic 7 min, Rapid Hot Topic 3 min, Poster Discussion 2 min, Electronic Poster; assigned by review score", "source": "https://www.isaps.org/media/wnob4t05/isaps-2027-london_call-for-abstracts-submission-instructions_v1.pdf", "read": "2026-12-19", "status": "found"}, {"id": "review", "label": "Review", "value": "Double-blind; scored on quality, clinical relevance and originality (weights not published)", "source": "https://www.isaps.org/education/events/olympiad-london-2027/abstracts/", "read": "2026-12-19", "status": "found"}, {"id": "publication", "label": "Publication", "value": "Supplement of Aesthetic Plastic Surgery, published as submitted except minor grammar/spelling edits", "source": "https://www.isaps.org/media/wnob4t05/isaps-2027-london_call-for-abstracts-submission-instructions_v1.pdf", "read": "2026-12-19", "status": "found"}]}, "euraps": {"id": "euraps", "short": "EURAPS Annual Meeting", "status_line": "Last call closed (2026-10-20). Next call: not announced. Rules shown are from the last call.", "check": {"words_max": 300, "sections": ["Introduction", "Materials and Methods", "Results", "Conclusion"], "case_report_sections": ["Introduction", "Methods", "Results", "Conclusion"], "names_forbidden_in": ["title", "body"], "places_forbidden_in": ["title", "body"], "max_per_first_author": 2, "language": "en", "ai_checkbox": true}, "rules": [{"id": "deadline", "label": "Submission deadline", "value": "20 Oct 2026 (closed); decisions by January 2027", "source": "https://www.euraps.org/meetings/upcoming-meeting/abstract-guidelines/", "read": "2026-12-19", "status": "found"}, {"id": "eligibility", "label": "Who may submit", "value": "Board-certified plastic surgeons (national or European board), residents/fellow researchers in plastic surgery", "source": "https://www.euraps.org/meetings/upcoming-meeting/abstract-guidelines/", "read": "2026-12-19", "status": "found"}, {"id": "sponsor", "label": "Non-members", "value": "Must be sponsored by a current EURAPS member who reviews the abstract and confirms", "source": "https://www.euraps.org/meetings/upcoming-meeting/abstract-guidelines/", "read": "2026-12-19", "status": "found"}, {"id": "length", "label": "Length", "value": "Maximum 300 words, single-spaced", "source": "https://www.euraps.org/meetings/upcoming-meeting/abstract-guidelines/", "read": "2026-12-19", "status": "found"}, {"id": "structure", "label": "Structure", "value": "Title, then Introduction / Materials (not for case reports) and Methods / Results / Conclusion", "source": "https://www.euraps.org/meetings/upcoming-meeting/abstract-guidelines/", "read": "2026-12-19", "status": "found"}, {"id": "blinding", "label": "Names and places", "value": "Names, addresses, institutions, cities must not appear in title or body (disqualification)", "source": "https://www.euraps.org/meetings/upcoming-meeting/abstract-guidelines/", "read": "2026-12-19", "status": "found"}, {"id": "products", "label": "Products and countries", "value": "Allowed in body; committee may remove if not scientifically relevant", "source": "https://www.euraps.org/meetings/upcoming-meeting/abstract-guidelines/", "read": "2026-12-19", "status": "found"}, {"id": "prior", "label": "Prior presentation/publication", "value": "Acceptable if significantly updated with new findings", "source": "https://www.euraps.org/meetings/upcoming-meeting/abstract-guidelines/", "read": "2026-12-19", "status": "found"}, {"id": "categories", "label": "Categories", "value": "Research (clinical only); Reconstructive (Pediatric) Craniofacial, Head and Neck; Reconstructive Breast; Aesthetic Face and Neck; Aesthetic Breast and Body; Pelvic, Perineal and Genital; Upper Extremity; Lower Extremity; General Microsurgery and Lymphatic Surgery; General Plastic Surgery; Burns; Facial nerve and plexus brachialis", "source": "https://www.euraps.org/meetings/upcoming-meeting/abstract-guidelines/", "read": "2026-12-19", "status": "found", "note": "Category list in the submission step omits 'Facial nerve and plexus brachialis'; both shown on the page"}, {"id": "category_content", "label": "Category content", "value": "Research: purpose and results; clinical categories: prospective/retrospective data with complications; aesthetic categories: procedure, evaluation of results, complications", "source": "https://www.euraps.org/meetings/upcoming-meeting/abstract-guidelines/", "read": "2026-12-19", "status": "found"}, {"id": "ai", "label": "AI declaration", "value": "Mandatory checkbox on whether AI tools were used in preparing the abstract or research", "source": "https://www.euraps.org/meetings/upcoming-meeting/abstract-guidelines/", "read": "2026-12-19", "status": "found"}, {"id": "time", "label": "Presentation length", "value": "Choose 4 or 8 minutes; case reports 4 minutes", "source": "https://www.euraps.org/meetings/upcoming-meeting/abstract-guidelines/", "read": "2026-12-19", "status": "found"}, {"id": "max", "label": "Number", "value": "Maximum 2 per first author", "source": "https://www.euraps.org/meetings/upcoming-meeting/abstract-guidelines/", "read": "2026-12-19", "status": "found"}, {"id": "review", "label": "Review", "value": "Blind review; top-scoring per category on 'established scientific criteria' (not published)", "source": "https://www.euraps.org/meetings/upcoming-meeting/abstract-guidelines/", "read": "2026-12-19", "status": "found"}, {"id": "publication", "label": "Publication", "value": "Printed in the abstract book exactly as submitted", "source": "https://www.euraps.org/meetings/upcoming-meeting/abstract-guidelines/", "read": "2026-12-19", "status": "found"}, {"id": "basic_science", "label": "Basic science", "value": "Goes to the EURAPS Research Council (ERC) call: same 300 words and headings", "source": "https://research-council.euraps.org/abstract-guidelines/", "read": "2026-12-19", "status": "found"}]}, "tprecd": {"id": "tprecd", "short": "TPRECD Ulusal Kurultayı", "status_line": "Last call closed (2026-08-31). Next call: 49. Kurultay site not published. Rules shown are from the last call.", "check": {"words_max": 1000, "title_case": "sentence", "images": {"max_kb": 350, "max_px": "500x500"}, "tables": true}, "rules": [{"id": "deadline", "label": "Submission deadline", "value": "31 Aug 2026, 23:59 (closed)", "source": "https://tprecd2026.org/bildiri.html", "read": "2026-12-19", "status": "found"}, {"id": "length", "label": "Length", "value": "Maximum 1,000 words", "source": "https://tprecd2026.org/bildiri.html", "read": "2026-12-19", "status": "found"}, {"id": "title", "label": "Title", "value": "Only the first letter and terms that require it are capitalised", "source": "https://tprecd2026.org/bildiri.html", "read": "2026-12-19", "status": "found"}, {"id": "authors", "label": "Authors and institutions", "value": "Institutions are entered one by one in separate fields; authors are matched to them", "source": "https://tprecd2026.org/bildiri.html", "read": "2026-12-19", "status": "found"}, {"id": "images", "label": "Images", "value": "Up to 350 KB, 500×500 px; jpg, jpeg, bmp, png, gif", "source": "https://tprecd2026.org/bildiri.html", "read": "2026-12-19", "status": "found"}, {"id": "tables", "label": "Tables", "value": "Tables can be built in the submission system", "source": "https://tprecd2026.org/bildiri.html", "read": "2026-12-19", "status": "found"}, {"id": "language", "label": "Language", "value": "Chosen per abstract; some congresses require two languages", "source": "https://tprecd2026.org/bildiri.html", "read": "2026-12-19", "status": "found"}, {"id": "structure", "label": "Required headings", "value": "Not found", "source": "https://tprecd2026.org/bildiri.html", "read": "2026-12-19", "status": "not_found"}, {"id": "review", "label": "Review criteria", "value": "Not found", "source": "https://tprecd2026.org/bildiri.html", "read": "2026-12-19", "status": "not_found"}, {"id": "resident", "label": "Resident competition", "value": "Answer YES in the system, and the department head sends the application form", "source": "https://tprecd2026.org/asistan-bildiri.html", "read": "2026-12-19", "status": "found"}]}}, "stats": {"asps": {"label": "PSTM 2024–2026 abstract supplements, PRS Global Open (CC BY-NC-ND 4.0)", "summary": {"n": 149, "words": {"median": 423, "p25": 352, "p75": 471, "min": 67, "max": 799}, "chars": {"median": 2929, "p25": 2409, "p75": 3271, "min": 455, "max": 5934}, "structured_pct": 97.3, "top_heading_patterns": [{"pattern": "introduction / methods / results / conclusion", "pct": 91.7}, {"pattern": "introduction / methods / results / discussion", "pct": 3.4}, {"pattern": "methods / results / conclusion", "pct": 1.4}, {"pattern": "introduction / methods / conclusion", "pct": 0.7}, {"pattern": "introduction / methods / results / summary", "pct": 0.7}], "numbers_per100w": {"median": 6.24, "p25": 4.26, "p75": 8.25, "min": 0.0, "max": 20.0}, "pct_with_percentages": 75.2, "pct_with_p_values": 46.3, "pct_with_ci": 11.4, "pct_states_sample_size": 38.9, "conclusion_words": {"median": 62, "p25": 46, "p75": 81, "min": 24, "max": 150}, "conclusion_sentences": {"median": 3, "p25": 2, "p75": 4, "min": 1, "max": 7}, "pct_with_references": 22.8, "conclusion_with_number_pct": 25.2}}, "isaps": {"label": "ISAPS 2025 Singapore and 2026 Cancún abstract supplements, Aesthetic Plastic Surgery", "summary": {"n": 1231, "words": {"median": 325, "p25": 249, "p75": 422, "min": 62, "max": 1148}, "chars": {"median": 2281, "p25": 1721, "p75": 2938, "min": 353, "max": 7365}, "structured_pct": 77.7, "top_heading_patterns": [{"pattern": "introduction / methods / results / conclusion", "pct": 94.7}, {"pattern": "introduction / methods / conclusion", "pct": 1.9}, {"pattern": "introduction / methods / results", "pct": 0.9}, {"pattern": "introduction / conclusion", "pct": 0.8}, {"pattern": "introduction / methods", "pct": 0.6}], "numbers_per100w": {"median": 2.58, "p25": 1.09, "p75": 4.74, "min": 0.0, "max": 56.16}, "pct_with_percentages": 37.1, "pct_with_p_values": 11.7, "pct_with_ci": 1.5, "pct_states_sample_size": 44.5, "conclusion_words": {"median": 54.0, "p25": 39, "p75": 72, "min": 8, "max": 470}, "conclusion_sentences": {"median": 3.0, "p25": 2, "p75": 3, "min": 1, "max": 22}, "pct_with_references": 3.0, "conclusion_with_number_pct": 24.0}}, "euraps": {"label": "EURAPS 2026 abstract book", "summary": {"n": 88, "words": {"median": 301.0, "p25": 259, "p75": 312, "min": 179, "max": 388}, "chars": {"median": 2086.5, "p25": 1852, "p75": 2224, "min": 1271, "max": 2583}, "structured_pct": 100.0, "top_heading_patterns": [{"pattern": "introduction / methods / results / conclusion", "pct": 100.0}], "numbers_per100w": {"median": 5.93, "p25": 3.96, "p75": 8.68, "min": 0.0, "max": 16.84}, "pct_with_percentages": 63.6, "pct_with_p_values": 44.3, "pct_with_ci": 4.5, "pct_states_sample_size": 56.8, "conclusion_words": {"median": 42.0, "p25": 34, "p75": 56, "min": 11, "max": 96}, "conclusion_sentences": {"median": 2.0, "p25": 2, "p75": 3, "min": 1, "max": 5}, "pct_with_references": 0.0, "conclusion_with_number_pct": 15.9}}, "tprecd": {"label": "TPRECD 47. Ulusal Kurultay bildiri kitabı (2025)", "summary": {"n": 460, "words": {"median": 515.5, "p25": 377, "p75": 704, "min": 86, "max": 1198}, "chars": {"median": 4029.5, "p25": 2977, "p75": 5613, "min": 668, "max": 9288}, "structured_pct": 92.2, "top_heading_patterns": [{"pattern": "introduction / methods / results / conclusion", "pct": 14.9}, {"pattern": "introduction / case / discussion / conclusion", "pct": 7.3}, {"pattern": "introduction / methods / results / discussion / conclusion", "pct": 6.8}, {"pattern": "introduction / results / conclusion", "pct": 6.1}, {"pattern": "introduction / methods / conclusion", "pct": 4.2}], "numbers_per100w": {"median": 4.7, "p25": 3.1, "p75": 6.7, "min": 0.0, "max": 38.94}, "pct_with_percentages": 53.7, "pct_with_p_values": 20.4, "pct_with_ci": 0.0, "pct_states_sample_size": 59.1, "conclusion_words": {"median": 66.0, "p25": 45, "p75": 109, "min": 1, "max": 855}, "conclusion_sentences": {"median": 4.0, "p25": 3, "p75": 6, "min": 0, "max": 36}, "pct_with_references": 40.0, "conclusion_with_number_pct": 36.1}}}};
+const API = "https://abstract-api.pergamed.com";
+const TURNSTILE_SITEKEY = "0x4AAAAAAG4oOk8Yv1wXPW2J";
+
+const $ = id => document.getElementById(id);
+const words = s => (s.match(/[\p{L}\p{N}][\p{L}\p{N}'’\-]*/gu) || []).length;
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const HEADS = {
+  introduction: /(^|\n)\s*(introduction|background|purpose|objectives?|aims?|giriş|amaç)\s*[:.\n]/i,
+  methods: /(^|\n)\s*((materials?|patients)\s+and\s+methods|methods?|gereç ve yöntem|yöntem)\s*[:.\n]/i,
+  results: /(^|\n)\s*(results|bulgular)\s*[:.\n]/i,
+  conclusion: /(^|\n)\s*(conclusions?|sonuç(lar)?)\s*[:.\n]/i,
+  case: /(^|\n)\s*(case (report|presentation)|olgu( sunumu)?)\s*[:.\n]/i,
+  discussion: /(^|\n)\s*(discussion|tartışma)\s*[:.\n]/i,
+};
+const NUM = /(?<![\p{L}])\d+(?:[.,]\d+)?/gu;
+
+function features(text) {
+  const flat = text.replace(/\s+/g, " ").trim();
+  const w = words(flat);
+  const heads = Object.keys(HEADS).filter(k => HEADS[k].test("\n" + text));
+  const cm = text.match(/(conclusions?|sonuç(lar)?)\s*[:.\n]\s*([\s\S]*)$/i);
+  const concl = cm ? cm[3].replace(/\s+/g, " ").trim() : "";
+  const csent = concl.split(/(?<=[.!?])\s+/).filter(s => words(s) > 2);
+  return {
+    words: w, chars: flat.length, heads,
+    numbersPer100: w ? +(100 * (flat.match(NUM) || []).length / w).toFixed(1) : 0,
+    hasPct: /\d\s?%|%\s?\d/.test(flat), hasP: /\bp\s*[<>=≤≥]\s*0?[.,]\d/i.test(flat),
+    statesN: /\b\d+\s+(patients|cases|women|men|subjects|participants|procedures|breasts|flaps|hasta|olgu)\b/i.test(flat),
+    conclWords: words(concl), conclSent: csent.length, conclNumber: /(?<![\p{L}\d])\d/u.test(concl),
+    hasRefs: /(^|\n)\s*(references?|kaynaklar)\s*:?/i.test(text) || /\[\d+\]/.test(text),
+    mentionsFig: /\b(fig(ure)?\.?\s*\d|table\s*\d|şekil\s*\d|tablo\s*\d)/i.test(flat),
+  };
+}
+
+// Possible patient identifiers (warning only, nothing is blocked)
+function phiScan(t) {
+  const hits = [];
+  if (/\b[1-9]\d{10}\b/.test(t)) hits.push("an 11-digit number (national ID?)");
+  if (/\b(0?[1-9]|[12]\d|3[01])[./-](0?[1-9]|1[0-2])[./-](19|20)\d{2}\b/.test(t)) hits.push("a full date (date of birth or admission?)");
+  if (/\b(MRN|protocol (no|number)|protokol( no)?|hasta no|file no)\b/i.test(t)) hits.push("a record or protocol number");
+  if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(t)) hits.push("an e-mail address");
+  if (/\+?\d[\d\s()-]{9,}\d/.test(t)) hits.push("a phone number");
+  if (/\b(Mr|Mrs|Ms|Miss)\.?\s+[A-Z][a-z]+/.test(t) || /\b([Pp]atient|[Hh]asta)\s+[A-ZÇĞİÖŞÜ]\.\s?[A-ZÇĞİÖŞÜ]\./.test(t)) hits.push("a patient name or initials");
+  return hits;
+}
+
+const INST = /\b(universit(y|ies|é|at)|üniversitesi|hospital|hastanesi|klinik|clinic|department|faculty|fakültesi|institute|medical cent(er|re)|school of medicine|tıp fakültesi)\b/i;
+
+function line(mark, html, src) {
+  const sym = {ok:"✓", fix:"✗", warn:"!", info:"·"}[mark];
+  return `<li><span class="mark ${mark}">${sym}</span><div>${html}${src ? `<div class="src">${src}</div>` : ""}</div></li>`;
+}
+function srcOf(c, id) {
+  const r = c.rules.find(x => x.id === id); if (!r) return "";
+  const s = /^https?:/.test(r.source) ? `<a href="${r.source}" target="_blank" rel="noopener">source</a>` : esc(r.source);
+  return `${s} · read ${r.read}${r.status === "provisional" ? " · provisional" : ""}`;
+}
+function rule(c, id) { return c.rules.find(x => x.id === id); }
+
+function runChecks() {
+  const c = DATA.congresses[$("congress").value];
+  const type = $("type").value, title = $("title").value, text = $("text").value;
+  const f = features(text), k = c.check || {}, out = [];
+
+  // length
+  if (k.chars_max) {
+    const okC = f.chars >= (k.chars_min || 0) && f.chars <= k.chars_max;
+    out.push(line(okC ? "ok" : "fix", `Length: ${f.chars} characters (allowed ${k.chars_min}–${k.chars_max}).` + (f.chars > k.chars_max ? " Text beyond the limit is cut off and published as cut." : ""), srcOf(c, "length")));
+    if (k.words_min_soft && f.words < k.words_min_soft) out.push(line("fix", `${f.words} words. Under ${k.words_min_soft} words may not be reviewed as a full scientific abstract.`, srcOf(c, "length")));
+  } else if (k.words_max || k.words_max_provisional) {
+    const lim = k.words_max || k.words_max_provisional;
+    const prov = !k.words_max;
+    out.push(line(f.words <= lim ? "ok" : "fix", `Length: ${f.words} words (limit ${lim}${prov ? "; last year's limit, not yet confirmed for this year" : ""}).`, srcOf(c, "length")));
+  } else {
+    out.push(line("info", `Length: ${f.words} words. The limit for this congress was not found on its official pages.`, srcOf(c, "length")));
+  }
+  if (k.references_count && f.hasRefs) out.push(line("warn", "References are counted toward the limit for this congress.", srcOf(c, "counting")));
+
+  // structure
+  const IMRC = ["introduction","methods","results","conclusion"];
+  let req = null, soft = false;
+  if (c.id === "euraps") req = IMRC;                                   // case reports: Introduction / Methods / Results / Conclusion
+  else if (c.id === "isaps") { req = type === "case" ? ["introduction","conclusion"] : IMRC; soft = type === "case"; }
+  if (req) {
+    const missing = req.filter(h => !f.heads.includes(h));
+    const r = type === "case" && c.id === "isaps" ? rule(c, "types") : rule(c, "structure");
+    const msg = missing.length
+      ? `Missing headings: ${missing.join(", ")}. Expected: ${esc(r ? r.value : req.join(" / "))}.`
+      : `Headings match the expected structure.`;
+    out.push(line(missing.length ? (soft ? "warn" : "fix") : "ok", msg, srcOf(c, r ? r.id : "structure")));
+  } else {
+    out.push(line("info", "Required headings were not found on this congress's official pages.", srcOf(c, "structure")));
+  }
+
+  // blinding
+  if (k.names_forbidden_in) {
+    const inTitle = INST.test(title), inBody = INST.test(text);
+    if (inTitle || inBody) out.push(line("fix", `An institution word appears in the ${inTitle && inBody ? "title and text" : inTitle ? "title" : "text"}. Author and institution names must not appear there${k.places_forbidden_in ? "; city names are not allowed either" : ""}.`, srcOf(c, "blinding")));
+    else out.push(line(k.places_forbidden_in ? "warn" : "ok", k.places_forbidden_in ? "No institution words found. Also make sure no author names or city names appear in the title or text." : "No institution words found. Also make sure no author names appear in the title or text.", srcOf(c, "blinding")));
+  }
+
+  // other published rules shown as reminders
+  ["prior","max","presenter_limit","sponsor","ai","eligibility","registration","images","one_call","time"].forEach(id => {
+    const r = rule(c, id); if (r && r.status === "found") out.push(line(id === "ai" ? "warn" : "info", `<b>${esc(r.label)}:</b> ${esc(r.value)}`, srcOf(c, id)));
+  });
+  if (f.mentionsFig) out.push(line("info", "The text refers to a figure or table. Check whether this congress allows them in the abstract.", ""));
+  const notFound = c.rules.filter(r => r.status === "not_found").map(r => r.label);
+  if (notFound.length) out.push(line("info", `Not published on the official pages: ${esc(notFound.join(", "))}.`, ""));
+  const rv = rule(c, "review");
+  if (rv && rv.status === "found") out.push(line("info", `<b>How abstracts are judged:</b> ${esc(rv.value)}`, srcOf(c, "review")));
+
+  $("checks").innerHTML = out.join("");
+  $("checksPanel").classList.remove("hidden");
+  compare(c, f);
+}
+
+function compare(c, f) {
+  const s = DATA.stats[c.id];
+  if (!s) { $("comparePanel").classList.add("hidden"); return; }
+  const m = s.summary, rng = q => q ? `${q.p25}–${q.p75} (median ${q.median})` : "—";
+  const pat = (m.top_heading_patterns[0] || {}).pattern || "—";
+  const rows = [
+    ["Words", f.words, rng(m.words)],
+    ["Headings", f.heads.filter(h => ["introduction","methods","results","conclusion","case","discussion"].includes(h)).join(" / ") || "none", `${pat} (${(m.top_heading_patterns[0]||{}).pct ?? "—"}% of structured abstracts)`],
+    ["Numbers per 100 words", f.numbersPer100, rng(m.numbers_per100w)],
+    ["Reports percentages", f.hasPct ? "yes" : "no", `${m.pct_with_percentages}% do`],
+    ["Reports p values", f.hasP ? "yes" : "no", `${m.pct_with_p_values}% do`],
+    ["States the number of patients or cases", f.statesN ? "yes" : "no", `${m.pct_states_sample_size}% do`],
+    ["Conclusion length (words)", f.conclWords || "no conclusion found", rng(m.conclusion_words)],
+    ["Conclusion sentences", f.conclSent || "—", rng(m.conclusion_sentences)],
+    ["Conclusion contains a number", f.conclWords ? (f.conclNumber ? "yes" : "no") : "—", `${m.conclusion_with_number_pct}% do`],
+  ];
+  $("compare").innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${esc(String(r[1]))}</td><td>${esc(String(r[2]))}</td></tr>`).join("");
+  $("compareSource").textContent = `${m.n} accepted abstracts · ${s.label}. These are the published abstracts of past meetings; rejected abstracts and reviewer scores are not published, so this shows how accepted abstracts look, not why others were declined.`;
+  $("comparePanel").classList.remove("hidden");
+}
+
+function updateCounter() {
+  const t = $("text").value; const f = features(t);
+  $("counter").textContent = `${f.words} words · ${f.chars} characters`;
+  const hits = phiScan(t + "\n" + $("title").value);
+  $("phi").classList.toggle("hidden", !hits.length);
+  if (hits.length) $("phi").textContent = `Possible patient identifier: ${hits.join(", ")}. Remove it before checking or rewriting.`;
+}
+
+async function rewrite() {
+  const c = DATA.congresses[$("congress").value];
+  const text = $("text").value.trim(); if (!text) return;
+  if (phiScan(text).length && !confirm("The text may contain a patient identifier. Rewrite anyway?")) return;
+  const token = window.turnstile ? turnstile.getResponse() : "";
+  $("format").disabled = true; $("format").textContent = "Rewriting…";
+  try {
+    const r = await fetch(API + "/format", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ congress: c.id, type: $("type").value, title: $("title").value, text, paper: $("paper").checked, token }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.message || "The rewrite is not available right now.");
+    $("fmtCongress").textContent = c.short;
+    $("fmtQuestions").innerHTML = (d.questions || []).length ? `<div class="alert"><b>Missing from your text, so not written in:</b><ul>${d.questions.map(q => `<li>${esc(q)}</li>`).join("")}</ul></div>` : "";
+    $("fmtOut").textContent = (d.title ? d.title + "\n\n" : "") + d.sections.map(s => `${s.heading}: ${s.text}`).join("\n\n");
+    $("formatPanel").classList.remove("hidden");
+    $("formatPanel").scrollIntoView({ behavior: "smooth" });
+  } catch (e) { alert(e.message); }
+  finally { $("format").disabled = false; $("format").textContent = "Rewrite in congress format"; if (window.turnstile) turnstile.reset(); }
+}
+
+function init() {
+  const sel = $("congress");
+  Object.values(DATA.congresses).forEach(c => { const o = document.createElement("option"); o.value = c.id; o.textContent = c.short; sel.appendChild(o); });
+  const status = () => { const c = DATA.congresses[sel.value]; $("status").textContent = c.status_line; };
+  sel.onchange = () => { status(); if (!$("checksPanel").classList.contains("hidden")) runChecks(); }; status();
+  $("type").onchange = sel.onchange;
+  $("text").oninput = $("title").oninput = updateCounter;
+  $("check").onclick = runChecks;
+  $("format").onclick = rewrite;
+  $("copy").onclick = () => navigator.clipboard.writeText($("fmtOut").textContent);
+  $("recheck").onclick = () => {
+    const t = $("fmtOut").textContent; const parts = t.split("\n\n");
+    if (parts.length > 1 && !/:/.test(parts[0].slice(0, 40))) { $("title").value = parts.shift(); }
+    $("text").value = parts.join("\n\n"); updateCounter(); runChecks(); window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  if (!TURNSTILE_SITEKEY || TURNSTILE_SITEKEY.startsWith("__")) $("turnstile").remove();
+}
+init();
+</script>
+</body>
+</html>

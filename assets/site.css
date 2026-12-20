@@ -367,3 +367,7 @@ details.langs { position: relative; font-size: 0.95rem; font-variation-settings:
 .podcast-note { font-size: .84rem; color: rgba(241,230,211,.6); margin: 26px 0 0; padding-top: 16px; border-top: 1px solid rgba(241,230,211,.16); max-width: 32rem; }
 @media (max-width: 760px) { .podcast-section { grid-template-columns: minmax(0, 1fr); padding: 30px 26px 28px; gap: 26px; margin-top: 48px; } .pod-cover { max-width: 168px; } }
 .pod-eyebrow { display: block; font-family: inherit; }
+/* Abstract Machine section (Sutura page) */
+.am-section h2 { max-width: none; }
+.am-section > p { max-width: 36rem; }
+.am-note { margin-left: 12px; font-size: .9rem; color: var(--graphite); }
