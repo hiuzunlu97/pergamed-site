@@ -414,3 +414,31 @@ details.langs { position: relative; font-size: 0.95rem; font-variation-settings:
 .tools-home .tool-note { color: var(--burgundy) !important; }
 @media (max-width: 980px) { .tools-grid, .tools-grid.n2 { grid-template-columns: minmax(0, 1fr); max-width: 34rem; } }
 @media (max-width: 600px) { .tools-band { margin-top: 72px; padding: 60px 20px 64px; } .tools-head { margin-bottom: 30px; } .tool-body { padding: 20px 20px 18px; } }
+
+/* ---- Ogee on the home page (26 Dec 2026) ---- */
+.ogee-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 20px 32px; align-items: start; padding: 32px 36px; border-radius: 18px;
+  background: linear-gradient(135deg, #F7F0E4 0%, #EAF0EC 100%); border: 1px solid #CBD5D0; max-width: 52rem; }
+.ogee-mark img { width: 88px; height: 88px; display: block; border-radius: 20px; box-shadow: 0 12px 28px -12px rgba(18,58,60,.5); }
+.ogee-home h2 { color: #123A3C; margin-bottom: 10px; }
+.ogee-home .intro p { color: var(--graphite); max-width: 36rem; }
+.ogee-home .button.ogee-btn { background: #123A3C; color: #F1E6D3; }
+.ogee-home .button.ogee-btn:hover { background: #1F5355; color: #fff; }
+@media (max-width: 600px) { .ogee-row { grid-template-columns: minmax(0, 1fr); padding: 24px 22px; } .ogee-mark img { width: 64px; height: 64px; border-radius: 15px; } }
+/* ---------- Ogee pages: colours of the Ogee logo (green #123A3C, copper #C9703A, ivory #F1E6D3) ---------- */
+.theme-ogee {
+  --bordeaux: #123A3C;
+  --burgundy: #1F5355;
+  --ember: #C9703A;
+  --ember-deep: #8A431A;
+  --rule: #CBD5D0;
+}
+.theme-ogee .button.primary { background: #123A3C; color: #F1E6D3; }
+.theme-ogee .button.primary:hover { background: #1F5355; }
+.theme-ogee .band { background: #123A3C; }
+.theme-ogee .band p, .theme-ogee .band .lede { color: #D5E1E0; }
+.theme-ogee .band a { color: #F1E6D3; }
+.theme-ogee .band .mark { background: #C9703A; }
+.theme-ogee .phone { box-shadow: 0 18px 40px -18px rgba(18,58,60,.45); }
+.theme-ogee .paper { background: #fff; border: 1px solid var(--rule); box-shadow: 0 18px 40px -18px rgba(18,58,60,.45); }
+.theme-ogee .paper img { display: block; width: 100%; height: auto; }
+@media (min-width: 1000px) { .family { gap: 28px 34px; flex-wrap: nowrap; } .family .item small { font-size: .84rem; } }
