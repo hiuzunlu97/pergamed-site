@@ -107,7 +107,7 @@ if(!window.fetch)return;
 f.addEventListener("submit",function(e){e.preventDefault();b.disabled=true;
 fetch(f.action,{method:"POST",body:new FormData(f),headers:{"Accept":"application/json"}})
 .then(function(r){if(!r.ok)throw 0;return r.json();})
-.then(function(j){if(!j||j.status!=="success")throw 0;f.hidden=true;m.textContent=T.ok[i];m.className="nf-msg ok";say("haber-ver-"+os);})
+.then(function(j){if(j&&j.status==="quarantined"&&/^https:\/\/app\.kit\.com\//.test(j.url)){location.href=j.url;return;}if(!j||j.status!=="success")throw 0;f.hidden=true;m.textContent=T.ok[i];m.className="nf-msg ok";say("haber-ver-"+os);})
 .catch(function(){b.disabled=false;m.textContent=T.err[i];m.className="nf-msg err";});});});
 })();
 </script>
