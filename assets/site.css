@@ -446,7 +446,7 @@ details.langs { position: relative; font-size: 0.95rem; font-variation-settings:
 /* ---------- Ogee: email panel. The logo's curve is the panel's edge ---------- */
 .ogee-cta { margin: 26px 0 22px; }
 .ogee-notify { position: relative; margin: 88px 0 0; min-height: 400px; display: grid; grid-template-columns: 35% minmax(0, 1fr); align-items: center;
-  border-radius: 0 28px 28px 0; overflow: hidden; background: linear-gradient(150deg, #1F5355 0%, #123A3C 55%, #0E2D2F 100%); color: #F1E6D3; scroll-margin-top: 24px; }
+  border-radius: 0 28px 28px 0; overflow: hidden; background: linear-gradient(90deg, var(--ivory) 12%, transparent 12%), linear-gradient(150deg, #1F5355 0%, #123A3C 55%, #0E2D2F 100%); color: #F1E6D3; scroll-margin-top: 24px; }
 .on-curve { position: absolute; display: block; }
 .on-curve .ivory { fill: var(--ivory); }
 .on-curve .copper { fill: none; stroke: #C9703A; stroke-width: 9px; vector-effect: non-scaling-stroke; }
@@ -470,7 +470,8 @@ details.langs { position: relative; font-size: 0.95rem; font-variation-settings:
 .ogee-notify .notify-msg.ok { margin: 0; font-size: 1.35rem; line-height: 1.4; color: #F1E6D3; }
 .ogee-notify .notify-msg.err { color: #F3B48F; }
 @media (max-width: 860px) {
-  .ogee-notify { display: block; min-height: 0; margin-top: 64px; border-radius: 0 0 24px 24px; }
+  .ogee-notify { display: block; min-height: 0; margin-top: 64px; border-radius: 0 0 24px 24px;
+    background: linear-gradient(180deg, var(--ivory) 48px, transparent 48px), linear-gradient(150deg, #1F5355 0%, #123A3C 55%, #0E2D2F 100%); }
   .on-curve.wide { display: none; }
   .on-curve.tall { display: block; left: -1px; top: -1px; width: calc(100% + 2px); height: 170px; }
   .on-curve .copper { stroke-width: 6px; }
