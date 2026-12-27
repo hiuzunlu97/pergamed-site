@@ -442,3 +442,46 @@ details.langs { position: relative; font-size: 0.95rem; font-variation-settings:
 .theme-ogee .paper { background: #fff; border: 1px solid var(--rule); box-shadow: 0 18px 40px -18px rgba(18,58,60,.45); }
 .theme-ogee .paper img { display: block; width: 100%; height: auto; }
 @media (min-width: 1000px) { .family { gap: 28px 34px; flex-wrap: nowrap; } .family .item small { font-size: .84rem; } }
+
+/* ---------- Ogee: email panel. The logo's curve is the panel's edge ---------- */
+.ogee-cta { margin: 26px 0 22px; }
+.ogee-notify { position: relative; margin: 88px 0 0; min-height: 400px; display: grid; grid-template-columns: 35% minmax(0, 1fr); align-items: center;
+  border-radius: 0 28px 28px 0; overflow: hidden; background: linear-gradient(150deg, #1F5355 0%, #123A3C 55%, #0E2D2F 100%); color: #F1E6D3; scroll-margin-top: 24px; }
+.on-curve { position: absolute; display: block; }
+.on-curve .ivory { fill: var(--ivory); }
+.on-curve .copper { fill: none; stroke: #C9703A; stroke-width: 9px; vector-effect: non-scaling-stroke; }
+.on-curve.wide { left: -1px; top: -1px; width: 36%; height: calc(100% + 2px); }
+.on-curve.tall { display: none; }
+.on-icon { position: relative; width: 148px; height: 148px; margin-left: 48px; border-radius: 34px; box-shadow: 0 22px 44px -18px rgba(18,58,60,.6); }
+.on-body { position: relative; padding: 56px 72px 56px 40px; }
+.ogee-notify h2 { margin: 0 0 28px; max-width: 17ch; color: #F1E6D3; font-size: clamp(2rem, 3.5vw, 3rem); line-height: 1.12; }
+.ogee-notify .notify-form { flex-wrap: nowrap; gap: 6px; max-width: 34rem; padding: 6px; border-radius: 999px; background: #FBF7F0; }
+.ogee-notify .notify-form[hidden] { display: none; }
+.ogee-notify .notify-form:focus-within { box-shadow: 0 0 0 3px #C9703A; }
+.ogee-notify .notify-form input { border: 0; background: transparent; padding: 13px 18px; }
+.ogee-notify .notify-form input:focus { outline: 0; }
+.ogee-notify .notify-form input::placeholder { color: #6B5F63; opacity: 1; }
+.ogee-notify .notify-form .button { padding: 13px 26px; background: #C9703A; color: #0B2325; }
+.ogee-notify .notify-form .button:hover { background: #DB8650; }
+.ogee-notify .notify-form .button:focus-visible { outline: 2px solid #123A3C; outline-offset: 2px; }
+.ogee-notify .notify-note { margin: 16px 0 0; font-size: .95rem; color: #C9D8D6; }
+.ogee-notify .notify-note a:hover { color: #F1E6D3; }
+.ogee-notify .notify-msg { margin: 14px 0 0; font-size: 1.05rem; }
+.ogee-notify .notify-msg.ok { margin: 0; font-size: 1.35rem; line-height: 1.4; color: #F1E6D3; }
+.ogee-notify .notify-msg.err { color: #F3B48F; }
+@media (max-width: 860px) {
+  .ogee-notify { display: block; min-height: 0; margin-top: 64px; border-radius: 0 0 24px 24px; }
+  .on-curve.wide { display: none; }
+  .on-curve.tall { display: block; left: -1px; top: -1px; width: calc(100% + 2px); height: 170px; }
+  .on-curve .copper { stroke-width: 6px; }
+  .on-icon { display: block; width: 100px; height: 100px; margin: 0 0 0 28px; border-radius: 23px; }
+  .on-body { padding: 84px 24px 36px; }
+}
+@media (max-width: 520px) {
+  .ogee-notify .notify-form { flex-direction: column; gap: 10px; padding: 0; border-radius: 0; background: transparent; }
+  .ogee-notify .notify-form:focus-within { box-shadow: none; }
+  .ogee-notify .notify-form input { flex: 0 0 auto; width: 100%; background: #FBF7F0; padding: 15px 20px; }
+  .ogee-notify .notify-form input:focus { outline: 3px solid #C9703A; outline-offset: 0; }
+  .ogee-notify .notify-form .button { width: 100%; padding: 15px 20px; }
+}
+.nobr { white-space: nowrap; }

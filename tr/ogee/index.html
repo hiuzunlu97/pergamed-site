@@ -39,6 +39,7 @@
 <h1>Ogee: Plastic Surgery Practice<span class="dot">.</span></h1>
 <p class="lede">Plastik cerrahın günlük iş yoldaşı: ameliyat listeniz, onam formları, hasta föyleri ve tercih kartları tek uygulamada.</p>
 <ul class="stores"><li><span class="live-dot pending" aria-hidden="true"></span><span>App Store: yakında</span></li><li><span class="live-dot pending" aria-hidden="true"></span><span>Google Play: yakında</span></li></ul>
+<p class="ogee-cta"><a class="button primary" href="#notify">Çıktığında haber ver</a></p>
 <p class="avail">Uygulama 13 dilde. Onam formları ve hasta föyleri 17 dilde basılabilir.</p>
 </div>
 <dl class="figures">
@@ -47,6 +48,21 @@
 <div><b>13</b><span>uygulama dili</span></div>
 <div><b>0</b><span>sunucumuzda tutulan hasta kaydı</span></div>
 </dl>
+</section>
+<section class="ogee-notify" id="notify" aria-labelledby="notify-h">
+<svg class="on-curve wide" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="ivory" d="M-4 -4H150C150 130 330 130 330 238C330 322 242 334 218 404H-4Z"/><path class="copper" d="M182 -4C182 118 362 118 362 238C362 330 276 342 252 404"/></svg>
+<svg class="on-curve tall" viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="ivory" d="M-4 -4V96C70 104 82 138 160 138C268 138 268 52 404 52V-4Z"/><path class="copper" d="M-4 109C64 117 82 151 160 151C274 151 274 65 404 65"/></svg>
+<img class="on-icon" src="/assets/ogee.svg" alt="" width="148" height="148">
+<div class="on-body">
+<h2 id="notify-h">Ogee çıktığında <span class="nobr">e-postayla</span> haber alın.</h2>
+<form class="notify-form" action="https://app.kit.com/forms/10388694/subscriptions" method="post" data-ok="Teşekkürler. Yayın günü size e-posta göndereceğiz." data-err="Gönderilemedi. Lütfen tekrar deneyin.">
+<label class="visually-hidden" for="notify-email">E-posta adresiniz</label>
+<input id="notify-email" type="email" name="email_address" placeholder="E-posta adresiniz" autocomplete="email" required>
+<button type="submit" class="button">Haber ver</button>
+</form>
+<p class="notify-msg" role="status" aria-live="polite"></p>
+<p class="notify-note">Yayın günü tek bir e-posta. Başka hiçbir şey. <a href="/tr/gizlilik/">Gizlilik politikası</a></p>
+</div>
 </section>
 <section class="section gallery-section" aria-labelledby="inside-ogee">
 <h2 id="inside-ogee">Uygulamadan görüntüler</h2>
@@ -86,7 +102,14 @@
 <h2>Sorularınız için</h2>
 <p><a href="mailto:destek@pergamed.com">destek@pergamed.com</a> adresine yazın. Ogee’nin verilerinizi nasıl işlediği <a href="/tr/ogee/gizlilik/">Ogee gizlilik politikasında</a> anlatılır; <a href="/tr/ogee/kosullar/">kullanım koşullarına</a> da bakabilirsiniz.</p>
 </section>
-
+<script>
+(function(){var f=document.querySelector('form.notify-form');if(!f||!window.fetch)return;
+f.addEventListener('submit',function(e){e.preventDefault();var b=f.querySelector('button'),m=f.parentNode.querySelector('.notify-msg');
+b.disabled=true;fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}})
+.then(function(r){if(!r.ok)throw 0;return r.json();})
+.then(function(j){if(!j||j.status!=='success')throw 0;f.hidden=true;m.textContent=f.dataset.ok;m.className='notify-msg ok';})
+.catch(function(){b.disabled=false;m.textContent=f.dataset.err;m.className='notify-msg err';});});})();
+</script>
 </main>
 
 <script>
